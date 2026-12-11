@@ -241,6 +241,18 @@ jobs:
           output: trivy-image.sarif
           severity: HIGH,CRITICAL
           exit-code: "1"
+      # DIAGNÓSTICO TEMPORÁRIO (11/12): o scan SARIF reprova a imagem por
+      # setuptools 70.3.0 (CVE-2025-47273) mas o site-packages tem 84.2.1 —
+      # a tabela mostra o caminho exato do arquivo sinalizado. Remover
+      # assim que a origem for identificada e corrigida.
+      - name: Diagnóstico — tabela do scan da imagem
+        if: always()
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25
+        with:
+          image-ref: notifica-hub:ci
+          format: table
+          severity: HIGH,CRITICAL
+          exit-code: "0"
       - name: Enviar SARIF (filesystem)
         if: always()
         uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934
