@@ -209,24 +209,39 @@ class Store:
     def update_message(self, message_id: str, **fields: Any) -> None:
         if not fields:
             return
-        allowed = {
+        current = self.get_message(message_id)
+        if current is None:
+            raise KeyError(f"mensagem não encontrada: {message_id}")
+        allowed = (
             "status",
             "attempts",
             "next_attempt_at",
             "last_error",
             "provider_message_id",
             "sent_at",
-        }
-        updates = {k: v for k, v in fields.items() if k in allowed}
-        if "status" in updates and updates["status"] not in VALID_STATUSES:
-            raise ValueError(f"status inválido: {updates['status']}")
-        updates["updated_at"] = time.time()
-        assignments = ", ".join(f"{key} = ?" for key in updates)
-        # As colunas vêm da allowlist acima (não do chamador): não há injeção
-        # aqui; os valores vão por placeholder. noqa: S608
+        )
+        merged = {key: fields.get(key, current[key]) for key in allowed}
+        if merged["status"] not in VALID_STATUSES:
+            raise ValueError(f"status inválido: {merged['status']}")
+        merged["updated_at"] = time.time()
+        # SQL 100% estática (nenhuma concatenação de nome de coluna): os
+        # valores vão por placeholder e as colunas são fixas. O Semgrep
+        # sinalizou a versão anterior (string + assignments) — a correção é
+        # estrutural, não um noqa. Campos não passados mantêm o valor atual.
         self.conn.execute(
-            "UPDATE messages SET " + assignments + " WHERE id = ?",  # noqa: S608
-            (*updates.values(), message_id),
+            "UPDATE messages SET status = ?, attempts = ?, next_attempt_at = ?, "
+            "last_error = ?, provider_message_id = ?, sent_at = ?, "
+            "updated_at = ? WHERE id = ?",
+            (
+                merged["status"],
+                merged["attempts"],
+                merged["next_attempt_at"],
+                merged["last_error"],
+                merged["provider_message_id"],
+                merged["sent_at"],
+                merged["updated_at"],
+                message_id,
+            ),
         )
         self.conn.commit()
 

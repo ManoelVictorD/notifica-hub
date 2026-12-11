@@ -44,6 +44,7 @@ def test_demo_sem_recurso_externo_e_sem_console():
     assert "console." not in html
     assert "frame-ancestors" not in html  # diretiva só por header (A39)
     assert "Content-Security-Policy" in html
+    assert 'rel="icon"' in html  # sem favicon o navegador pede /favicon.ico (404 no console)
     frame_buster = (DEMO / "frame-buster.js").read_text(encoding="utf-8")
     assert "window.top" in frame_buster  # frame-buster externo (sem inline)
     assert "<script>" not in html  # nenhum script inline (CSP script-src 'self')
