@@ -1,6 +1,13 @@
-"""Ponto de entrada: `python -m notifica_hub` sobe o servidor."""
+"""Ponto de entrada: `python -m notifica_hub <comando>`.
 
-from .app import main
+Os comandos são os da CLI (`servidor`, `enviar`, `estatisticas`,
+`verificar-auditoria`) — antes este módulo subia o servidor direto e
+ignorava os argumentos, então `python -m notifica_hub estatisticas`
+travava o CI subindo o servidor em vez de imprimir as estatísticas.
+O servidor continua disponível como `python -m notifica_hub servidor`.
+"""
+
+from .cli import main
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())
