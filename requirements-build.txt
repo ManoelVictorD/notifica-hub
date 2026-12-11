@@ -1,0 +1,12 @@
+# Upgrade do pip/setuptools da imagem base, com pin por hash (A18).
+# Mantido à mão (não gerado por pip-compile: o pip-compile recusa pip e
+# setuptools como "unsafe" num requirements file). Hashes verificados no
+# PyPI em 11/12/2026 (pip 26.3.1, setuptools 84.2.1). Dependabot propõe
+# os upgrades; ao subir a versão, atualizar as hashes aqui.
+# (O --hash SÓ funciona em arquivo de requirements — nunca na linha de comando.)
+pip==26.3.1 \
+    --hash=sha256:5a08f47025d7d2502ca1434017098ba9ad26ab253cbfde8065aa4accc0d22afb \
+    --hash=sha256:ee241985dd691cdaad474d27452e5014a546fb24b174c8b6419f8b77792c6a79
+setuptools==84.2.1 \
+    --hash=sha256:ca140b45d5325a9478f880e351484f62fef15f336462e449ca0c03c873d589c2 \
+    --hash=sha256:3ff8b3b5492a0aa66960f4419365a86b84e013070d4313e4d4a6894f5d64d6bc

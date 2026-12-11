@@ -23,27 +23,22 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 # Atualiza os pacotes do SO e o pip/setuptools da base: o setuptools da
 # imagem tem CVE-2025-47273 (HIGH) e o pip 25.0.1 tem CVEs próprias —
-# ambos atualizados aqui, antes do requirements. E remove os wheels
-# O upgrade de pip/setuptools usa pin por hash (--require-hashes,
-# Scorecard Pinned-Dependencies, A18): as hashes são dos wheels/sdists
-# no PyPI (pip 26.3.1, setuptools 84.2.1). Dependabot propõe os upgrades.
-# empacotados do ensurepip (setuptools 70.3.0 e pip 25.0.1): o Trivy
-# lê o METADATA deles e os sinaliza mesmo depois do upgrade do
-# site-packages — e eles nunca são usados em runtime (não há criação
-# de venv nem instalação de pacotes dentro do container). Por fim,
-# remove os SBOMs de build que os wheels carregam
-# (pip/_vendor/bom.cdx.json lista setuptools 70.3.0 — a versão do
-# ambiente onde o pip foi construído, não a instalada): o Trivy lê
+# ambos atualizados aqui, antes do requirements, com pin por hash
+# (--require-hashes -r requirements-build.txt, Scorecard
+# Pinned-Dependencies, A18). Remove os wheels empacotados do ensurepip
+# (setuptools 70.3.0 e pip 25.0.1): o Trivy lê o METADATA deles e os
+# sinaliza mesmo depois do upgrade do site-packages — e eles nunca são
+# usados em runtime (não há criação de venv nem instalação de pacotes
+# dentro do container). Por fim, remove os SBOMs de build que os wheels
+# carregam (pip/_vendor/bom.cdx.json lista setuptools 70.3.0 — a versão
+# do ambiente onde o pip foi construído, não a instalada): o Trivy lê
 # SBOMs encontrados na imagem e sinaliza o pacote como instalado
 # (falso positivo; o instalado é 84.2.1). Nenhum desses arquivos é
 # usado em runtime.
+COPY requirements-build.txt /requirements-build.txt
 RUN apk update \
     && apk upgrade --no-cache \
-    && pip install --no-cache-dir --require-hashes pip==26.3.1 setuptools==84.2.1 \
-        --hash=sha256:5a08f47025d7d2502ca1434017098ba9ad26ab253cbfde8065aa4accc0d22afb \
-        --hash=sha256:ee241985dd691cdaad474d27452e5014a546fb24b174c8b6419f8b77792c6a79 \
-        --hash=sha256:ca140b45d5325a9478f880e351484f62fef15f336462e449ca0c03c873d589c2 \
-        --hash=sha256:3ff8b3b5492a0aa66960f4419365a86b84e013070d4313e4d4a6894f5d64d6bc \
+    && pip install --no-cache-dir --require-hashes -r /requirements-build.txt \
     && rm -rf /usr/local/lib/python3.12/ensurepip/_bundled \
     && find /usr/local/lib/python3.12/site-packages -name "bom.cdx.json" -delete
 
