@@ -253,6 +253,12 @@ jobs:
           format: table
           severity: HIGH,CRITICAL
           exit-code: "0"
+      # DIAGNÓSTICO TEMPORÁRIO 2 (11/12): lista onde o setuptools existe
+      # de fato dentro da imagem construída.
+      - name: Diagnóstico — setuptools dentro da imagem
+        if: always()
+        run: |
+          docker run --rm --entrypoint sh notifica-hub:ci -c "pip list 2>/dev/null | grep -i setuptools; echo ---; find /usr/local/lib/python3.12 -iname '*setuptools*' -maxdepth 4 2>/dev/null | head -20; echo ---; ls /usr/local/lib/python3.12/ensurepip/_bundled/ 2>/dev/null || echo 'sem _bundled'; echo ---; python3 -c 'import setuptools; print(setuptools.__version__)'"
       - name: Enviar SARIF (filesystem)
         if: always()
         uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934
