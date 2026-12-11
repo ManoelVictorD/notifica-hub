@@ -1,0 +1,1 @@
+{{ nome }} — modelo de exemplo para o fuzzing (seed do corpus).

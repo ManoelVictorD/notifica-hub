@@ -1,0 +1,10 @@
+# Dependências de execução do notifica-hub.
+# Versões fixadas (==) e auditadas com pip-audit (A2) — nenhuma HIGH/CRITICAL.
+# As transitivas são resolvidas pelo pip e auditadas no CI pelo pip-audit do
+# ambiente instalado + pelo Trivy (filesystem) + pelo Socket.dev (A47).
+fastapi==0.167.0
+uvicorn[standard]==0.56.0
+pydantic==2.14.4
+pydantic-settings==2.16.4
+Jinja2==3.1.6
+httpx==0.29.0

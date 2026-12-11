@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>notifica-hub — uma API, todos os canais</title>
+<meta name="description" content="notifica-hub: uma API para e-mail, WhatsApp e Telegram, com fila, retentativas, DLQ e auditoria imutável. Demonstração e observabilidade.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'">
+<link rel="stylesheet" href="styles.css">
+<script src="frame-buster.js"></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+<header class="topo">
+  <div class="marca">
+    <span class="marca-icone" aria-hidden="true">◉</span>
+    <div>
+      <h1>notifica-hub</h1>
+      <p>Uma API, todos os canais: e-mail, WhatsApp e Telegram.</p>
+    </div>
+  </div>
+  <div class="selo">fila · retentativa · DLQ · auditoria imutável</div>
+</header>
+
+<main>
+  <section class="cartao destaque">
+    <h2>O problema que ele resolve</h2>
+    <p>Cada aplicativo reimplementa e-mail, WhatsApp e Telegram do zero. Quando o provedor falha, a mensagem some — sem registro, sem retentativa, sem prova. O <strong>notifica-hub</strong> é a camada única de notificações: você chama <code>POST /v1/enviar</code> e ele cuida do canal, da fila, da retentativa, da DLQ e da auditoria.</p>
+    <div class="chips">
+      <span class="chip">FastAPI + Python 3.12</span>
+      <span class="chip">SQLite (WAL)</span>
+      <span class="chip">API key + rate limiting</span>
+      <span class="chip">OpenAPI</span>
+      <span class="chip">100% gratuito</span>
+    </div>
+    <p class="fonte">Código-fonte e documentação completa no repositório: <a href="https://github.com/ManoelVictorD/notifica-hub">github.com/ManoelVictorD/notifica-hub</a></p>
+  </section>
+
+  <nav class="abas" aria-label="Seções da demonstração">
+    <button class="aba ativa" data-aba="enviar" type="button">Enviar</button>
+    <button class="aba" data-aba="fila" type="button">Fila e DLQ</button>
+    <button class="aba" data-aba="auditoria" type="button">Auditoria</button>
+    <button class="aba" data-aba="estatisticas" type="button">Estatísticas</button>
+    <button class="aba" data-aba="canais" type="button">Canais</button>
+  </nav>
+
+  <section class="cartao painel" id="painel-enviar" data-painel="enviar">
+    <h2>Enviar uma notificação <span class="etiqueta">simulação local</span></h2>
+    <p class="ajuda">Isto é uma demonstração: nada é enviado de verdade. A API real recebe o mesmo pedido em <code>POST /v1/enviar</code> com o cabeçalho <code>X-API-Key</code>.</p>
+    <form id="form-enviar">
+      <label>Canal
+        <select id="campo-canal" name="canal">
+          <option value="email">E-mail (SMTP)</option>
+          <option value="whatsapp">WhatsApp (provedor configurável)</option>
+          <option value="telegram">Telegram (Bot API)</option>
+        </select>
+      </label>
+      <label>Destinatário
+        <input id="campo-para" name="para" type="text" value="cliente@exemplo.com" maxlength="254" required>
+      </label>
+      <label>Modelo
+        <select id="campo-modelo" name="modelo">
+          <option value="boas-vindas">boas-vindas (e-mail)</option>
+          <option value="codigo-verificacao">codigo-verificacao (e-mail)</option>
+          <option value="lembrete-pagamento">lembrete-pagamento (WhatsApp)</option>
+          <option value="aviso-geral">aviso-geral (Telegram)</option>
+          <option value="">— sem modelo (texto direto) —</option>
+        </select>
+      </label>
+      <label>Mensagem
+        <textarea id="campo-corpo" name="corpo" rows="3" maxlength="10000">Olá, Ana! Seja bem-vinda à Loja Exemplo. Sua conta foi criada com sucesso.</textarea>
+      </label>
+      <button class="botao" type="submit">Enfileirar envio</button>
+    </form>
+    <p id="resultado-envio" class="resultado" role="status"></p>
+    <pre class="codigo" id="exemplo-pedido">curl -X POST https://SEU-SERVIDOR/v1/enviar \
+  -H "X-API-Key: $NOTIFICA_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"channel": "email", "to": "cliente@exemplo.com",
+       "template": "boas-vindas",
+       "variables": {"nome": "Ana", "empresa": "Loja Exemplo"},
+       "idempotency_key": "pedido-123"}'</pre>
+  </section>
+
+  <section class="cartao painel oculto" id="painel-fila" data-painel="fila">
+    <h2>Fila e DLQ <span class="etiqueta">dados de exemplo</span></h2>
+    <p class="ajuda">A fila processa em segundo plano com backoff exponencial. Depois das tentativas, a mensagem vai para a DLQ (fila de mortos) e pode ser reprocessada pela API — nada se perde.</p>
+    <table class="tabela">
+      <thead><tr><th>Canal</th><th>Destinatário</th><th>Modelo</th><th>Status</th><th>Tentativas</th><th>Último erro</th></tr></thead>
+      <tbody id="tabela-fila"></tbody>
+    </table>
+    <p class="legenda"><span class="ponto verde"></span> enviado &nbsp; <span class="ponto violeta"></span> na fila &nbsp; <span class="ponto laranja"></span> em retentativa &nbsp; <span class="ponto vermelho"></span> DLQ</p>
+  </section>
+
+  <section class="cartao painel oculto" id="painel-auditoria" data-painel="auditoria">
+    <h2>Auditoria imutável <span class="etiqueta">hash chain</span></h2>
+    <p class="ajuda">Cada entrada carrega o hash da anterior (SHA-256). Alterar ou apagar qualquer registro quebra a cadeia — a verificação em <code>GET /v1/auditoria/verificar</code> detecta. A auditoria guarda só metadados (destinatário mascarado), nunca o corpo da mensagem.</p>
+    <p id="cadeia-status" class="resultado ok">Cadeia íntegra — 0 entradas verificadas.</p>
+    <table class="tabela">
+      <thead><tr><th>#</th><th>Ação</th><th>Mensagem</th><th>Destinatário</th><th>Hash</th></tr></thead>
+      <tbody id="tabela-auditoria"></tbody>
+    </table>
+  </section>
+
+  <section class="cartao painel oculto" id="painel-estatisticas" data-painel="estatisticas">
+    <h2>Estatísticas <span class="etiqueta">dados de exemplo</span></h2>
+    <div class="kpis" id="kpis"></div>
+    <h3>Por status</h3>
+    <div class="barras" id="barras-status"></div>
+    <h3>Por canal</h3>
+    <div class="barras" id="barras-canal"></div>
+  </section>
+
+  <section class="cartao painel oculto" id="painel-canais" data-painel="canais">
+    <h2>Canais</h2>
+    <div class="grade-canais">
+      <article class="canal">
+        <h3>E-mail</h3>
+        <p>SMTP com STARTTLS, do provedor que você já usa. Assunto e corpo por modelo Jinja2 (sandbox, variável ausente é erro, nunca silêncio).</p>
+        <p class="config">SMTP_HOST · SMTP_PORT · SMTP_USER · SMTP_PASSWORD · SMTP_FROM</p>
+      </article>
+      <article class="canal">
+        <h3>WhatsApp</h3>
+        <p>Provedor configurável (Z-API, Evolution API, Twilio e outros) por HTTP com Bearer token. A URL do provedor é do operador — nunca do chamador da API.</p>
+        <p class="config">WHATSAPP_PROVIDER_URL · WHATSAPP_TOKEN · WHATSAPP_INSTANCE</p>
+      </article>
+      <article class="canal">
+        <h3>Telegram</h3>
+        <p>Bot API oficial via HTTPS. Destinatário é chat_id numérico ou @usuário — nunca uma URL.</p>
+        <p class="config">TELEGRAM_BOT_TOKEN</p>
+      </article>
+    </div>
+    <h3>Como rodar a API</h3>
+    <pre class="codigo">git clone https://github.com/ManoelVictorD/notifica-hub.git
+cd notifica-hub
+cp .env.example .env   # preencha NOTIFICA_API_KEY e o canal que vai usar
+pip install -r requirements.txt
+python -m notifica_hub servidor   # http://127.0.0.1:8000
+# Documentação interativa: NOTIFICA_DOCS=true (só local)
+# OpenAPI: /openapi.json</pre>
+  </section>
+</main>
+
+<footer class="rodape">
+  <p>notifica-hub 1.0.0 — MIT · Manoel Victor Duarte · Demonstração estática: os dados desta página são exemplos e não saem do seu navegador.</p>
+  <p><a href="https://github.com/ManoelVictorD/notifica-hub">Repositório</a> · <a href=".well-known/security.txt">security.txt</a></p>
+</footer>
+</body>
+</html>
