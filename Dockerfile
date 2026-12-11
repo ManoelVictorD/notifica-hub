@@ -1,6 +1,6 @@
 # notifica-hub — imagem Docker (A24).
 # Base mínima, usuário não-root, nenhum segredo na imagem, Trivy no CI (A2).
-FROM python:3.12-slim-bookworm
+FROM python:3.13-slim-bookworm
 
 # Atualiza os pacotes do SO na build: a imagem base carrega CVEs
 # HIGH/CRITICAL que o Trivy reprova no CI (A2) — zlib (DLA-4951-1,
