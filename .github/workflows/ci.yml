@@ -241,24 +241,6 @@ jobs:
           output: trivy-image.sarif
           severity: HIGH,CRITICAL
           exit-code: "1"
-      # DIAGNÓSTICO TEMPORÁRIO (11/12): o scan SARIF reprova a imagem por
-      # setuptools 70.3.0 (CVE-2025-47273) mas o site-packages tem 84.2.1 —
-      # a tabela mostra o caminho exato do arquivo sinalizado. Remover
-      # assim que a origem for identificada e corrigida.
-      - name: Diagnóstico — tabela do scan da imagem
-        if: always()
-        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25
-        with:
-          image-ref: notifica-hub:ci
-          format: table
-          severity: HIGH,CRITICAL
-          exit-code: "0"
-      # DIAGNÓSTICO TEMPORÁRIO 2 (11/12): lista onde o setuptools existe
-      # de fato dentro da imagem construída.
-      - name: Diagnóstico — setuptools dentro da imagem
-        if: always()
-        run: |
-          docker run --rm --entrypoint sh notifica-hub:ci -c "pip list 2>/dev/null | grep -i setuptools; echo ---; find /usr/local/lib/python3.12 -iname '*setuptools*' -maxdepth 4 2>/dev/null | head -20; echo ---; ls /usr/local/lib/python3.12/ensurepip/_bundled/ 2>/dev/null || echo 'sem _bundled'; echo ---; python3 -c 'import setuptools; print(setuptools.__version__)'"
       - name: Enviar SARIF (filesystem)
         if: always()
         uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934

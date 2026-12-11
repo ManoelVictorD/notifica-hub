@@ -27,11 +27,18 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 # empacotados do ensurepip (setuptools 70.3.0 e pip 25.0.1): o Trivy
 # lê o METADATA deles e os sinaliza mesmo depois do upgrade do
 # site-packages — e eles nunca são usados em runtime (não há criação
-# de venv nem instalação de pacotes dentro do container).
+# de venv nem instalação de pacotes dentro do container). Por fim,
+# remove os SBOMs de build que os wheels carregam
+# (pip/_vendor/bom.cdx.json lista setuptools 70.3.0 — a versão do
+# ambiente onde o pip foi construído, não a instalada): o Trivy lê
+# SBOMs encontrados na imagem e sinaliza o pacote como instalado
+# (falso positivo; o instalado é 84.2.1). Nenhum desses arquivos é
+# usado em runtime.
 RUN apk update \
     && apk upgrade --no-cache \
     && pip install --no-cache-dir --upgrade pip setuptools \
-    && rm -rf /usr/local/lib/python3.12/ensurepip/_bundled
+    && rm -rf /usr/local/lib/python3.12/ensurepip/_bundled \
+    && find /usr/local/lib/python3.12/site-packages -name "bom.cdx.json" -delete
 
 WORKDIR /app
 
