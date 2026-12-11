@@ -23,10 +23,15 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 # Atualiza os pacotes do SO e o pip/setuptools da base: o setuptools da
 # imagem tem CVE-2025-47273 (HIGH) e o pip 25.0.1 tem CVEs próprias —
-# ambos atualizados aqui, antes do requirements.
+# ambos atualizados aqui, antes do requirements. E remove os wheels
+# empacotados do ensurepip (setuptools 70.3.0 e pip 25.0.1): o Trivy
+# lê o METADATA deles e os sinaliza mesmo depois do upgrade do
+# site-packages — e eles nunca são usados em runtime (não há criação
+# de venv nem instalação de pacotes dentro do container).
 RUN apk update \
     && apk upgrade --no-cache \
-    && pip install --no-cache-dir --upgrade pip setuptools
+    && pip install --no-cache-dir --upgrade pip setuptools \
+    && rm -rf /usr/local/lib/python3.12/ensurepip/_bundled
 
 WORKDIR /app
 
