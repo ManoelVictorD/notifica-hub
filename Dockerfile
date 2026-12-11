@@ -1,22 +1,32 @@
 # notifica-hub — imagem Docker (A24).
-# Base mínima, usuário não-root, nenhum segredo na imagem, Trivy no CI (A2).
-FROM python:3.12-slim-bookworm
-
-# Atualiza os pacotes do SO na build: a imagem base carrega CVEs
-# HIGH/CRITICAL que o Trivy reprova no CI (A2) — zlib (DLA-4951-1,
-# CVE-2026-85091 e CVE-2026-27171) e util-linux (DLA-4976-1,
-# CVE-2026-53613 e outras), ambas corrigidas no repositório de
-# segurança do Debian bookworm. Sem o upgrade, a imagem nunca passa
-# no scan. O pip da base (25.0.1) também tem CVEs — atualizado junto.
-RUN apt-get update \
-    && apt-get upgrade -y --no-install-recommends \
-    && rm -rf /var/lib/apt/lists/* \
-    && pip install --no-cache-dir --upgrade pip
+#
+# Base Alpine (mesma escolha do comunica-anpd): mínima, sem os pacotes do
+# Debian bookworm que o Trivy reprova sem correção disponível — krb5,
+# systemd, ncurses, perl, pam, sqlite do SO e zlib 1.2.13 (CVE-2023-45853
+# só existe correção no zlib 1.3; o bookworm nunca vai receber). O
+# `apt-get upgrade` foi tentado antes: corrigiu zlib (DLA-4951-1) e
+# util-linux (DLA-4976-1), mas deixou dezenas de HIGH/CRITICAL sem
+# versão corrigida no bookworm. No Alpine o conjunto é mínimo e o
+# `apk upgrade` resolve o resto.
+#
+# Imagem fixada por digest (Scorecard Pinned-Dependencies, A25):
+# python:3.12-alpine =
+# sha256:f78d4aeebc7903c6a445e7480e2d765dc0f67e6d235564e66f1f556172e60612
+# (manifest list, verificado em 11/12/2026 no registry Docker Hub).
+# O Dependabot (ecossistema docker) mantém o digest atualizado.
+FROM python:3.12-alpine@sha256:f78d4aeebc7903c6a445e7480e2d765dc0f67e6d235564e66f1f556172e60612
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PIP_NO_CACHE_DIR=1 \
     PYTHONPATH=/app/src
+
+# Atualiza os pacotes do SO e o pip/setuptools da base: o setuptools da
+# imagem tem CVE-2025-47273 (HIGH) e o pip 25.0.1 tem CVEs próprias —
+# ambos atualizados aqui, antes do requirements.
+RUN apk update \
+    && apk upgrade --no-cache \
+    && pip install --no-cache-dir --upgrade pip setuptools
 
 WORKDIR /app
 
@@ -26,7 +36,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY src/ ./src/
 COPY pyproject.toml README.md ./
 
-RUN useradd --create-home --uid 10001 app \
+RUN adduser -D -u 10001 app \
     && mkdir -p /app/data \
     && chown -R app:app /app
 USER app
