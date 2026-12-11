@@ -51,6 +51,14 @@
 | `sent` = entregue ao provedor, não lido pelo destinatário | Confirmação de leitura depende de webhook por provedor (roadmap) | Quando o webhook de entrega entrar |
 | Sem CAPTCHA nem bloqueio por conta | Uma chave por operador; não há cadastro público nem login de usuário final | Se houver cadastro público |
 
+## Falso positivo do CodeQL — SHA-256 da chave de API (alertas #3/#4, 11/12/2026)
+
+- **Alertas:** `py/weak-sensitive-data-hashing` em `src/notifica_hub/auth.py:23` (#3) e `src/notifica_hub/config.py:78` (#4).
+- **Por que é falso positivo:** o SHA-256 não guarda senha de usuário — é a impressão digital de uma chave de API gerada por máquina (mín. 16 caracteres, alta entropia), usada SÓ para comparação em tempo constante (`hmac.compare_digest`) a cada requisição. O hash nunca é persistido em disco nem em log; vive só na memória do processo. Um atacante com o hash precisaria inverter o SHA-256 de uma chave aleatória de 16+ caracteres — inviável — e, com acesso à memória do processo, já teria a chave em claro.
+- **Por que não trocar por KDF lento (scrypt/bcrypt):** a verificação acontece em endpoint não autenticado, antes do rate limiting (o limite é por hash da chave); um hash custoso por requisição criaria amplificação de DoS — o atacante forçaria o custo em cada tentativa. SHA-256 rápido + comparação em tempo constante é o desenho correto aqui (padrão de verificação de API key).
+- **Ação:** alertas dispensados como 'false positive' com esta evidência em 11/12/2026.
+- **Alerta #2 (`py/incomplete-url-substring-sanitization`, `tests/test_channels.py:120`):** corrigido de verdade em 11/12/2026 — o teste passou a conferir `urlparse(url).hostname == "api.telegram.org"` em vez de substring (a substring aceitaria `api.telegram.org.evil.com`).
+
 ## Itens da baseline que NÃO se aplicam (com motivo)
 
 - **B1 (auth gerenciada, MFA):** não há conta de usuário — só uma chave de API do

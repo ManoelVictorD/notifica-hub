@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from urllib.parse import urlparse
+
 import httpx
 import pytest
 
@@ -117,7 +119,11 @@ def test_whatsapp_sucesso_e_falhas():
 
 def test_telegram_sucesso_e_falhas():
     def ok(request: httpx.Request) -> httpx.Response:
-        assert "api.telegram.org" in str(request.url)
+        # O host tem que ser EXATAMENTE api.telegram.org: checar substring
+        # aceitaria api.telegram.org.evil.com (CodeQL
+        # py/incomplete-url-substring-sanitization, alerta #2, corrigido
+        # em 11/12/2026).
+        assert urlparse(str(request.url)).hostname == "api.telegram.org"
         return httpx.Response(200, json={"ok": True, "result": {"message_id": 42}})
 
     channel = TelegramChannel(_settings(), client=httpx.Client(transport=httpx.MockTransport(ok)))
