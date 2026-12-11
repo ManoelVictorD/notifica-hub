@@ -72,23 +72,13 @@
   externa) + frame-buster — o Pages não permite header.
 - **A18 (Scorecard):** workflow presente; se a pontuação não subir por limitação
   do repositório pessoal, o motivo será registrado aqui.
-- **A49 (canary):** URL canary plantada no README (ver abaixo) — gerada em
-  canarytokens.org; se o alerta não chegar, o motivo será registrado aqui.
+- **A49 (canary):** PLANTADA 11/12 — URL: https://canarytokens.com/articles/about/r449ar1ma87rqkrknm6opugj1/post.jsp, alerta para victorduarterabelo@gmail.com (tipo URL, nunca credencial).
 
 ## Canary token (A49 — P2, motivo registrado)
 
-- **Status: canary ainda não plantada.** Motivo: a geração exige o endpoint
-  `https://canarytokens.org/generate`, que é inalcançável a partir deste
-  ambiente de build — o DNS resolve para endereço não roteável
-  (198.18.25.79) e a conexão nunca completa (3 tentativas em 11/12, cada uma
-  abortando a sessão de execução). Não é falta de tentativa: é bloqueio de rede
-  do ambiente.
-- **Como plantar (1 passo, pelo operador ou no próximo ciclo com rede):**
-  abrir https://canarytokens.org, gerar um token do tipo URL com o memo
-  `notifica-hub-readme`, colar a URL no README (seção de demonstração) e
-  registrar a data aqui. O alerta chega ao e-mail cadastrado na geração.
-- **Gatilho de revisita:** próxima execução com rede liberada para
-  canarytokens.org, ou revisão manual do operador.
+- **Status: PLANTADA 11/12.** URL: https://canarytokens.com/articles/about/r449ar1ma87rqkrknm6opugj1/post.jsp — alerta para victorduarterabelo@gmail.com (tipo URL, nunca credencial).
+- **Como foi plantada:** token do tipo URL gerado em canarytokens.org pelo operador em 11/12, com o memo `notifica-hub-readme`; URL colada no README (seção Segurança) e registrada aqui.
+- **Gatilho de revisita:** se o alerta não chegar num teste de disparo, revisar o token no canarytokens.org.
 - **NUNCA plantar canary do tipo credencial** (chave falsa): ela tripularia o
   A1 (Gitleaks) e enfraqueceria a detecção de segredos reais.
 

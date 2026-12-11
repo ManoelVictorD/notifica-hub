@@ -135,6 +135,7 @@ pip-audit -r requirements.txt -r requirements-dev.txt
 - Dependências auditadas (pip-audit + Trivy + Socket.dev), SAST (Semgrep + CodeQL `security-extended`), ZAP DAST semanal contra o site publicado.
 - Modelo de ameaças em [`THREAT-MODEL.md`](THREAT-MODEL.md); reporte de vulnerabilidade em [`SECURITY.md`](SECURITY.md).
 - LGPD: a API guarda o corpo da mensagem só para retentativa/DLQ; a auditoria guarda só metadados mascarados. Para exportar ou apagar os dados de um destinatário, filtre por `recipient` em `/v1/mensagens` e apague as linhas no banco (o operador é o controlador dos dados que envia).
+- **Canary token (A49):** tripwire de detecção — https://canarytokens.com/articles/about/r449ar1ma87rqkrknm6opugj1/post.jsp — se alguém acessar essa URL, um alerta vai para o e-mail de monitoramento do mantenedor.
 
 ## Roadmap
 
