@@ -50,9 +50,7 @@ class EmailChannel(Channel):
             message["Subject"] = subject or "(sem assunto)"
             message.set_content(body)
         except (ValueError, TypeError) as exc:
-            return SendResult.failure(
-                f"mensagem inválida ({type(exc).__name__})"
-            )
+            return SendResult.failure(f"mensagem inválida ({type(exc).__name__})")
         try:
             if self.settings.smtp_tls:
                 server = smtplib.SMTP(

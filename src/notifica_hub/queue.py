@@ -106,9 +106,7 @@ class Queue:
                     or (existing["subject"] or None) != (subject or None)
                     or existing["body"] != body
                 ):
-                    raise ValueError(
-                        "idempotency_key já usada com payload diferente"
-                    )
+                    raise ValueError("idempotency_key já usada com payload diferente")
                 return existing, False
         message = self.store.create_message(
             channel=channel,
@@ -177,9 +175,7 @@ class Queue:
             except Exception as exc:  # canal que levanta não trava a fila
                 from .channels.base import SendResult
 
-                result = SendResult(
-                    ok=False, error=f"exceção do canal: {type(exc).__name__}"
-                )
+                result = SendResult(ok=False, error=f"exceção do canal: {type(exc).__name__}")
             attempts = int(message["attempts"]) + 1
             if result.ok:
                 self.store.update_message(

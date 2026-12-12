@@ -116,10 +116,10 @@ def create_app(
                         headers=_security_headers(request.url.path),
                     )
 
-            async def _receive():
-                return {"type": "http.request", "body": body, "more_body": False}
-
-            request._receive = _receive  # noqa: SLF001 - reinjeta o corpo lido
+            # Reinjeta o corpo lido: o BaseHTTPMiddleware repassa o
+            # cache _body para o handler (sem isso o corpo some e a
+            # validação devolve 422).
+            request._body = body  # noqa: SLF001
         started = time.monotonic()
         try:
             response = await call_next(request)

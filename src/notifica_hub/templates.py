@@ -45,9 +45,7 @@ def render(template_text: str, variables: dict[str, str]) -> str:
     # Saída com teto (A20): loop/multiplicação no modelo não gera corpo
     # arbitrariamente grande para gravar e enviar.
     if len(rendered) > MAX_RENDERED_CHARS:
-        raise TemplateError(
-            f"mensagem renderizada maior que {MAX_RENDERED_CHARS} caracteres"
-        )
+        raise TemplateError(f"mensagem renderizada maior que {MAX_RENDERED_CHARS} caracteres")
     return rendered
 
 

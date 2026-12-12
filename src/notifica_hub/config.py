@@ -118,9 +118,7 @@ class Settings(BaseSettings):
         if self.retry_base_seconds > 3600:
             raise RuntimeError("NOTIFICA_RETRY_BASE_SECONDS acima do teto (3600).")
         if self.env == "prod" and self.smtp_host and not self.smtp_tls:
-            raise RuntimeError(
-                "SMTP_TLS=false em produção faria login SMTP em claro — recusado."
-            )
+            raise RuntimeError("SMTP_TLS=false em produção faria login SMTP em claro — recusado.")
 
     @property
     def email_configured(self) -> bool:

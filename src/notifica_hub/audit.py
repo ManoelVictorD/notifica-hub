@@ -39,8 +39,9 @@ def record(
 ) -> dict[str, Any]:
     """Acrescenta uma entrada à trilha. A trilha nunca é editada nem apagada."""
     with store.lock:
-        return _record_locked(store, actor=actor, action=action,
-                              message_id=message_id, details=details)
+        return _record_locked(
+            store, actor=actor, action=action, message_id=message_id, details=details
+        )
 
 
 def _record_locked(store, *, actor, action, message_id=None, details=None):
@@ -74,9 +75,9 @@ def list_entries(
     offset: int = 0,
 ) -> list[dict[str, Any]]:
     with store.lock:
-        return _list_entries_locked(store, action=action,
-                                    message_id=message_id, limit=limit,
-                                    offset=offset)
+        return _list_entries_locked(
+            store, action=action, message_id=message_id, limit=limit, offset=offset
+        )
 
 
 def _list_entries_locked(store, *, action=None, message_id=None, limit=50, offset=0):
