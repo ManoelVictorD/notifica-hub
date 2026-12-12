@@ -41,7 +41,7 @@ def test_template_com_saida_gigante_e_recusado():
         render("{{ x * 100 }}", {"x": "a" * 2000})
 
 
-def test_idempotencia_com_payload_diferente_e_conflito(client):
+def test_idempotencia_com_payload_diferente_devolve_original(client):
     payload = {
         "channel": "email",
         "to": "a@exemplo.com",
@@ -49,10 +49,12 @@ def test_idempotencia_com_payload_diferente_e_conflito(client):
         "body": "corpo",
         "idempotency_key": "chave-1212",
     }
-    assert client.post("/v1/enviar", json=payload, headers=HEADERS).status_code == 202
+    primeira = client.post("/v1/enviar", json=payload, headers=HEADERS)
+    assert primeira.status_code == 202
     outro = dict(payload, body="corpo diferente")
     resp = client.post("/v1/enviar", json=outro, headers=HEADERS)
-    assert resp.status_code == 409
+    assert resp.status_code == 202
+    assert resp.json()["id"] == primeira.json()["id"]
 
 
 def test_mensagem_presa_em_sending_e_recuperada(app_client):

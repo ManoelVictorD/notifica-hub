@@ -97,16 +97,9 @@ class Queue:
         if idempotency_key:
             existing = self.store.get_by_idempotency_key(idempotency_key)
             if existing is not None:
-                # Mesma chave com payload DIFERENTE é conflito, não
-                # sucesso silencioso: o chamador creria que enviou o
-                # conteúdo novo (A22).
-                if (
-                    existing["channel"] != channel
-                    or existing["recipient"] != recipient
-                    or (existing["subject"] or None) != (subject or None)
-                    or existing["body"] != body
-                ):
-                    raise ValueError("idempotency_key já usada com payload diferente")
+                # Contrato A22: mesma chave devolve a ORIGINAL (mesmo
+                # com corpo diferente) sem reenviar — testado em
+                # test_api/test_adversarial.
                 return existing, False
         message = self.store.create_message(
             channel=channel,
