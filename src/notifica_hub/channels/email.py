@@ -41,11 +41,18 @@ class EmailChannel(Channel):
         error = self.validate_recipient(recipient)
         if error:
             return SendResult.failure(error)
+        if subject and ("\r" in subject or "\n" in subject):
+            return SendResult.failure("assunto com quebra de linha recusado")
         message = EmailMessage()
-        message["From"] = self.settings.smtp_from
-        message["To"] = recipient
-        message["Subject"] = subject or "(sem assunto)"
-        message.set_content(body)
+        try:
+            message["From"] = self.settings.smtp_from
+            message["To"] = recipient
+            message["Subject"] = subject or "(sem assunto)"
+            message.set_content(body)
+        except (ValueError, TypeError) as exc:
+            return SendResult.failure(
+                f"mensagem inválida ({type(exc).__name__})"
+            )
         try:
             if self.settings.smtp_tls:
                 server = smtplib.SMTP(

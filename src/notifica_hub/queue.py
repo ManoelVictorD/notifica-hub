@@ -30,6 +30,9 @@ MAX_BACKOFF_SECONDS = 3600
 
 def backoff_seconds(attempt: int, base: int) -> float:
     """Backoff exponencial com teto: base * 2^tentativa, no máximo 1 hora."""
+    # attempt adulterado no banco não pode estourar o cálculo (A10).
+    attempt = max(0, min(int(attempt), 30))
+    base = max(0, min(int(base), MAX_BACKOFF_SECONDS))
     return min(float(base) * (2**attempt), float(MAX_BACKOFF_SECONDS))
 
 
@@ -94,6 +97,18 @@ class Queue:
         if idempotency_key:
             existing = self.store.get_by_idempotency_key(idempotency_key)
             if existing is not None:
+                # Mesma chave com payload DIFERENTE é conflito, não
+                # sucesso silencioso: o chamador creria que enviou o
+                # conteúdo novo (A22).
+                if (
+                    existing["channel"] != channel
+                    or existing["recipient"] != recipient
+                    or (existing["subject"] or None) != (subject or None)
+                    or existing["body"] != body
+                ):
+                    raise ValueError(
+                        "idempotency_key já usada com payload diferente"
+                    )
                 return existing, False
         message = self.store.create_message(
             channel=channel,
@@ -138,6 +153,7 @@ class Queue:
 
     def process_due(self, limit: int = 10) -> int:
         """Processa as mensagens com prazo vencido. Retorna quantas processou."""
+        self.store.recover_stale_sending()
         now = time.time()
         due = self.store.due_messages(now, limit=limit)
         for message in due:
@@ -152,11 +168,18 @@ class Queue:
                 return message
             self.store.update_message(message_id, status="sending")
             channel = self.channels[message["channel"]]
-            result = channel.send(
-                recipient=message["recipient"],
-                subject=message["subject"],
-                body=message["body"],
-            )
+            try:
+                result = channel.send(
+                    recipient=message["recipient"],
+                    subject=message["subject"],
+                    body=message["body"],
+                )
+            except Exception as exc:  # canal que levanta não trava a fila
+                from .channels.base import SendResult
+
+                result = SendResult(
+                    ok=False, error=f"exceção do canal: {type(exc).__name__}"
+                )
             attempts = int(message["attempts"]) + 1
             if result.ok:
                 self.store.update_message(

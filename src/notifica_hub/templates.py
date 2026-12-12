@@ -17,6 +17,7 @@ from jinja2.sandbox import SandboxedEnvironment
 MAX_TEMPLATE_CHARS = 10_000
 MAX_VARIABLES = 50
 MAX_VARIABLE_VALUE_CHARS = 2_000
+MAX_RENDERED_CHARS = 10_000
 
 _ENV = SandboxedEnvironment(undefined=StrictUndefined, autoescape=False)
 
@@ -36,11 +37,18 @@ def render(template_text: str, variables: dict[str, str]) -> str:
             raise TemplateError(f"variável '{key}' maior que {MAX_VARIABLE_VALUE_CHARS} caracteres")
     try:
         template = _ENV.from_string(template_text)
-        return template.render(variables)
+        rendered = template.render(variables)
     except UndefinedError as exc:
         raise TemplateError(f"variável ausente no modelo: {exc}") from exc
     except Exception as exc:  # sintaxe inválida do modelo, etc.
         raise TemplateError(f"modelo inválido: {exc}") from exc
+    # Saída com teto (A20): loop/multiplicação no modelo não gera corpo
+    # arbitrariamente grande para gravar e enviar.
+    if len(rendered) > MAX_RENDERED_CHARS:
+        raise TemplateError(
+            f"mensagem renderizada maior que {MAX_RENDERED_CHARS} caracteres"
+        )
+    return rendered
 
 
 def validate_template_syntax(template_text: str) -> None:

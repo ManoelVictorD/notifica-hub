@@ -38,6 +38,12 @@ def record(
     details: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Acrescenta uma entrada à trilha. A trilha nunca é editada nem apagada."""
+    with store.lock:
+        return _record_locked(store, actor=actor, action=action,
+                              message_id=message_id, details=details)
+
+
+def _record_locked(store, *, actor, action, message_id=None, details=None):
     last = store.conn.execute("SELECT entry_hash FROM audit ORDER BY id DESC LIMIT 1").fetchone()
     prev_hash = last[0] if last else GENESIS_HASH
     ts = time.time()
@@ -67,6 +73,13 @@ def list_entries(
     limit: int = 50,
     offset: int = 0,
 ) -> list[dict[str, Any]]:
+    with store.lock:
+        return _list_entries_locked(store, action=action,
+                                    message_id=message_id, limit=limit,
+                                    offset=offset)
+
+
+def _list_entries_locked(store, *, action=None, message_id=None, limit=50, offset=0):
     query = "SELECT * FROM audit WHERE 1=1"
     params: list[Any] = []
     if action:
@@ -83,6 +96,11 @@ def list_entries(
 
 def verify_chain(store: Store) -> dict[str, Any]:
     """Recomputa a cadeia inteira. Retorna onde quebrou, se quebrou."""
+    with store.lock:
+        return _verify_chain_locked(store)
+
+
+def _verify_chain_locked(store):
     rows = store.conn.execute("SELECT * FROM audit ORDER BY id ASC").fetchall()
     prev_hash = GENESIS_HASH
     checked = 0

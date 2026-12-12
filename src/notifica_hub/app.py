@@ -85,6 +85,12 @@ def create_app(
         content_length = request.headers.get("content-length")
         if content_length is not None:
             try:
+                if int(content_length) < 0:
+                    return JSONResponse(
+                        status_code=400,
+                        content={"detail": "Content-Length inválido", "error_id": request_id},
+                        headers=_security_headers(request.url.path),
+                    )
                 if int(content_length) > settings.max_body_bytes:
                     return JSONResponse(
                         status_code=413,
@@ -97,6 +103,23 @@ def create_app(
                     content={"detail": "Content-Length inválido", "error_id": request_id},
                     headers=_security_headers(request.url.path),
                 )
+        # Corpo chunked (sem Content-Length) também tem teto: lê em
+        # streaming contando bytes e corta acima do limite (A20).
+        if request.method in {"POST", "PUT", "PATCH"}:
+            body = b""
+            async for chunk in request.stream():
+                body += chunk
+                if len(body) > settings.max_body_bytes:
+                    return JSONResponse(
+                        status_code=413,
+                        content={"detail": "payload maior que o limite", "error_id": request_id},
+                        headers=_security_headers(request.url.path),
+                    )
+
+            async def _receive():
+                return {"type": "http.request", "body": body, "more_body": False}
+
+            request._receive = _receive  # noqa: SLF001 - reinjeta o corpo lido
         started = time.monotonic()
         try:
             response = await call_next(request)

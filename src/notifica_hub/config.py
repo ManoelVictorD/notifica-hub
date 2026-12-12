@@ -63,6 +63,35 @@ class Settings(BaseSettings):
             raise ValueError("o valor deve ser maior que zero")
         return value
 
+    @field_validator("rate_limit_per_minute")
+    @classmethod
+    def _rate_limit_cap(cls, value: int) -> int:
+        if value > 100_000:
+            raise ValueError("NOTIFICA_RATE_LIMIT_PER_MINUTE acima do teto")
+        return value
+
+    @field_validator("max_retries")
+    @classmethod
+    def _max_retries_cap(cls, value: int) -> int:
+        if value > 20:
+            raise ValueError("NOTIFICA_MAX_RETRIES acima do teto (20)")
+        return value
+
+    @field_validator("max_body_bytes")
+    @classmethod
+    def _max_body_cap(cls, value: int) -> int:
+        if value > 10_485_760:
+            raise ValueError("NOTIFICA_MAX_BODY_BYTES acima do teto (10 MiB)")
+        return value
+
+    @field_validator("whatsapp_provider_url")
+    @classmethod
+    def _whatsapp_https(cls, value: str) -> str:
+        # Bearer nunca em claro: provedor WhatsApp só por https (A6).
+        if value and not value.startswith("https://"):
+            raise ValueError("WHATSAPP_PROVIDER_URL deve ser https://")
+        return value
+
     @field_validator("retry_base_seconds")
     @classmethod
     def _non_negative(cls, value: int) -> int:
@@ -86,6 +115,12 @@ class Settings(BaseSettings):
             )
         if self.api_key and len(self.api_key) < 16:
             raise RuntimeError("NOTIFICA_API_KEY deve ter ao menos 16 caracteres.")
+        if self.retry_base_seconds > 3600:
+            raise RuntimeError("NOTIFICA_RETRY_BASE_SECONDS acima do teto (3600).")
+        if self.env == "prod" and self.smtp_host and not self.smtp_tls:
+            raise RuntimeError(
+                "SMTP_TLS=false em produção faria login SMTP em claro — recusado."
+            )
 
     @property
     def email_configured(self) -> bool:

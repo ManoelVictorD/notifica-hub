@@ -131,15 +131,18 @@ def build_router(ctx: Context) -> APIRouter:
         if body is None:  # garantido pelo schema; defesa em profundidade
             raise HTTPException(status_code=422, detail="corpo da mensagem ausente")
         # 4. Idempotência (A22): mesma chave, mesma mensagem — sem reenvio.
-        message, _created = ctx.queue.enqueue(
-            channel=payload.channel,
-            recipient=payload.to,
-            subject=subject,
-            body=body,
-            template=payload.template,
-            variables=payload.variables,
-            idempotency_key=payload.idempotency_key,
-        )
+        try:
+            message, _created = ctx.queue.enqueue(
+                channel=payload.channel,
+                recipient=payload.to,
+                subject=subject,
+                body=body,
+                template=payload.template,
+                variables=payload.variables,
+                idempotency_key=payload.idempotency_key,
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=409, detail=str(exc)) from exc
         return _message_out(message)
 
     @router.get("/v1/mensagens", response_model=list[MessageOut])
@@ -224,7 +227,7 @@ def build_router(ctx: Context) -> APIRouter:
             for channel in ("email", "whatsapp", "telegram")
         }
         chain = audit_log.verify_chain(ctx.store)
-        audit_count = int(ctx.store.conn.execute("SELECT COUNT(*) FROM audit").fetchone()[0])
+        audit_count = ctx.store.count_audit()
         return StatsOut(
             total=ctx.store.count_messages(),
             by_status=by_status,

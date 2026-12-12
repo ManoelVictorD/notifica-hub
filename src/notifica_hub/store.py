@@ -14,8 +14,10 @@ mascarados (A11).
 
 from __future__ import annotations
 
+import functools
 import json
 import sqlite3
+import threading
 import time
 import uuid
 from pathlib import Path
@@ -117,11 +119,28 @@ DEFAULT_TEMPLATES: list[dict[str, str]] = [
 ]
 
 
+def _locked(method):
+    """Serializa o acesso à conexão SQLite compartilhada (A22/B6).
+
+    Uma única conexão com check_same_thread=False sem lock quebra sob
+    concorrência real (threadpool da API + worker): exceções do sqlite
+    e cadeia de auditoria corrompida. Todo método público do Store e
+    toda escrita da auditoria passam pelo mesmo RLock.
+    """
+
+    @functools.wraps(method)
+    def wrapper(self, *args, **kwargs):
+        with self.lock:
+            return method(self, *args, **kwargs)
+
+    return wrapper
+
+
 class Store:
-    """Acesso ao banco. Uma conexão por Store; thread-safe via
-    check_same_thread=False + lock externo (ver queue.py)."""
+    """Acesso ao banco. Uma conexão por Store, serializada por RLock."""
 
     def __init__(self, db_path: str | Path) -> None:
+        self.lock = threading.RLock()
         self.db_path = Path(db_path)
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
         self.conn = sqlite3.connect(str(self.db_path), check_same_thread=False)
@@ -152,6 +171,7 @@ class Store:
 
     # -- mensagens ----------------------------------------------------------
 
+    @_locked
     def create_message(
         self,
         *,
@@ -196,16 +216,19 @@ class Store:
             raise RuntimeError("mensagem criada não encontrada no banco")
         return row
 
+    @_locked
     def get_message(self, message_id: str) -> dict[str, Any] | None:
         row = self.conn.execute("SELECT * FROM messages WHERE id = ?", (message_id,)).fetchone()
         return dict(row) if row else None
 
+    @_locked
     def get_by_idempotency_key(self, key: str) -> dict[str, Any] | None:
         row = self.conn.execute(
             "SELECT * FROM messages WHERE idempotency_key = ?", (key,)
         ).fetchone()
         return dict(row) if row else None
 
+    @_locked
     def update_message(self, message_id: str, **fields: Any) -> None:
         if not fields:
             return
@@ -245,6 +268,7 @@ class Store:
         )
         self.conn.commit()
 
+    @_locked
     def list_messages(
         self,
         *,
@@ -266,6 +290,7 @@ class Store:
         rows = self.conn.execute(query, params).fetchall()
         return [dict(row) for row in rows]
 
+    @_locked
     def count_messages(self, *, status: str | None = None, channel: str | None = None) -> int:
         query = "SELECT COUNT(*) FROM messages WHERE 1=1"
         params: list[Any] = []
@@ -277,6 +302,7 @@ class Store:
             params.append(channel)
         return int(self.conn.execute(query, params).fetchone()[0])
 
+    @_locked
     def due_messages(self, now: float, limit: int = 10) -> list[dict[str, Any]]:
         """Mensagens prontas para tentativa: queued ou retry com prazo vencido."""
         rows = self.conn.execute(
@@ -287,16 +313,40 @@ class Store:
         ).fetchall()
         return [dict(row) for row in rows]
 
+    @_locked
+    def recover_stale_sending(self, *, older_than_seconds: float = 300) -> int:
+        """Recupera mensagens presas em 'sending' (crash durante o envio).
+
+        Sem isto, uma mensagem que estava sendo enviada quando o processo
+        caiu fica em 'sending' para sempre e nunca é retentada (A22).
+        """
+        cutoff = time.time() - older_than_seconds
+        cursor = self.conn.execute(
+            "UPDATE messages SET status = 'retry', next_attempt_at = ?, "
+            "last_error = 'recuperada de sending após interrupção', "
+            "updated_at = ? WHERE status = 'sending' AND updated_at <= ?",
+            (time.time(), time.time(), cutoff),
+        )
+        self.conn.commit()
+        return int(cursor.rowcount)
+
+    @_locked
+    def count_audit(self) -> int:
+        return int(self.conn.execute("SELECT COUNT(*) FROM audit").fetchone()[0])
+
     # -- templates ----------------------------------------------------------
 
+    @_locked
     def get_template(self, name: str) -> dict[str, Any] | None:
         row = self.conn.execute("SELECT * FROM templates WHERE name = ?", (name,)).fetchone()
         return dict(row) if row else None
 
+    @_locked
     def list_templates(self) -> list[dict[str, Any]]:
         rows = self.conn.execute("SELECT * FROM templates ORDER BY name").fetchall()
         return [dict(row) for row in rows]
 
+    @_locked
     def upsert_template(
         self, *, name: str, channel: str, subject_template: str, body_template: str
     ) -> dict[str, Any]:
@@ -317,10 +367,12 @@ class Store:
             raise RuntimeError("modelo criado não encontrado no banco")
         return row
 
+    @_locked
     def delete_template(self, name: str) -> bool:
         cursor = self.conn.execute("DELETE FROM templates WHERE name = ?", (name,))
         self.conn.commit()
         return cursor.rowcount > 0
 
+    @_locked
     def close(self) -> None:
         self.conn.close()
