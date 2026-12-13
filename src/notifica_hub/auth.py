@@ -1,9 +1,8 @@
 """Autenticação por API key (B1 adaptado — API sem conta de usuário).
 
 A chave vive só em variável de ambiente. Em memória fica só o SHA-256 dela;
-a comparação usa hmac.compare_digest (tempo constante). Sem chave configurada
-em dev, a API sobe com uma chave de desenvolvimento explícita e avisa no log;
-em prod, sem chave, não sobe (ver config.validate_for_startup).
+a comparação usa hmac.compare_digest (tempo constante). Sem chave configurada, nenhuma chave apresentada passa (fail-closed);
+em prod, sem chave, a API nem sobe (ver config.validate_for_startup).
 
 O cabeçalho é X-API-Key. Sem ele, ou com chave errada: 401, sem detalhe (A8).
 """
@@ -15,9 +14,6 @@ import hmac
 import time
 
 from fastapi import Header, HTTPException
-
-DEV_API_KEY = "dev-apenas-local-troque-em-producao"
-
 
 def hash_key(plain: str) -> str:
     return hashlib.sha256(plain.encode("utf-8")).hexdigest()
