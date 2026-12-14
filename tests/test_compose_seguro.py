@@ -1,5 +1,6 @@
 """Regressão A69 (auditoria 14/12): compose local não expõe a API na LAN
 nem força ambiente dev (que relaxa SMTP_TLS)."""
+
 from pathlib import Path
 
 COMPOSE = (Path(__file__).resolve().parents[1] / "docker-compose.yml").read_text(encoding="utf-8")
