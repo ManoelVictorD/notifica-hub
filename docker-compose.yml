@@ -1,15 +1,17 @@
 # notifica-hub — execução local com Docker Compose.
 # Copie .env.example para .env, preencha NOTIFICA_API_KEY e o canal, e suba:
+# Porta só em loopback (127.0.0.1) e NOTIFICA_ENV=prod por padrão
+# (auditoria 14/12): dev só com NOTIFICA_ENV=dev explícito no .env/shell.
 #   docker compose up --build
 services:
   api:
     build: .
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000"
     env_file:
       - .env
     environment:
-      NOTIFICA_ENV: dev
+      NOTIFICA_ENV: ${NOTIFICA_ENV:-prod}
       NOTIFICA_DB_PATH: /app/data/notifica.db
       NOTIFICA_WORKER_MODE: background
     volumes:

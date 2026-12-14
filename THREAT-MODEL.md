@@ -100,8 +100,8 @@ Fechamento da auditoria integral: cobertura declarada **por catálogo e por
 superfície**, nunca absoluta. Catálogos: OWASP Top10 2025/ASVS 5/API 2023/
 LLM+Agentic 2026/MCP, MITRE ATT&CK/ATLAS, CWE Top25 2025, NIST CSF2/SSDF/
 AI RMF, CIS v8.1, CISA KEV, STRIDE/LINDDUN, SLSA v1.2, LGPD/ANPD.
-Superfície deste repo: auth, backend, dados, docker, pagamento, web.
-Nível ASVS (A58): L3 aplicável (pagamento/dados sensíveis) + RIPD. Achado mapeia ASVS+OWASP+CWE.
+Superfície deste repo: auth, backend, dados, docker, web. (Sem pagamento/webhook: só o nome de template `lembrete-pagamento` e roadmap — auditoria 14/12.)
+Nível ASVS (A58): L2 aplicável (auth/backend/dados, sem pagamento) + RIPD. Achado mapeia ASVS+OWASP+CWE.
 Evidência automatizada presente: Gitleaks+TruffleHog `--results=verified,unknown` (action injeta `--fail`; repetir a flag quebra o CLI — provado em log 13/12); SBOM CycloneDX em CI; ZAP baseline agendado; fuzz em CI; uptime horário Pages (A28); console silencioso A39 em CI.
 KEV∩inventário (A60): catálogo CISA KEV 2026.12.11 (11/12/2026) × alertas
 Dependabot abertos = **0 matches** em 13/12/2026 (alertas abertos: 0).
@@ -145,7 +145,7 @@ superfície inexistente — probabilidade baixa nunca exclui ameaça.
 | 27 | Insider/offboarding | aplicável | controles da baseline + evidência em CI (ver acima) |
 | 28 | Físico: tela/dispositivo | aplicável | controles da baseline + evidência em CI (ver acima) |
 | 29 | Privacidade/LGPD/RIPD | aplicável | controles da baseline + evidência em CI (ver acima) |
-| 30 | Webhook replay/pagamento | aplicável | controles da baseline + evidência em CI (ver acima) |
+| 30 | Webhook replay/pagamento | N/A | superfície inexistente neste repo (sem pagamento nem webhook de entrada; só template `lembrete-pagamento`) — nunca por improbabilidade |
 | 31 | Race/TOCTOU | aplicável | controles da baseline + evidência em CI (ver acima) |
 | 32 | DNS takeover/email spoof | aplicável | controles da baseline + evidência em CI (ver acima) |
 | 33 | Localhost/dev server exposto | aplicável | controles da baseline + evidência em CI (ver acima) |

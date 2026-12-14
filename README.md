@@ -148,3 +148,6 @@ pip-audit -r requirements.txt -r requirements-dev.txt
 ## Licença
 
 MIT — ver [`LICENSE`](LICENSE).
+
+
+Matriz de camadas de testes (baseline A65): [docs/MATRIZ-TESTES.md](docs/MATRIZ-TESTES.md).
