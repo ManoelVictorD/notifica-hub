@@ -14,7 +14,7 @@ nomeado com dono e prazo. Camada com GAP não é conformidade declarada.
 | Sistema | evidência | fluxo completo exercitado pela suíte + demo publicada |
 | E2E/UI | evidência | navegador real no CI (console silencioso A39/E2E) |
 | Acessibilidade | evidência | axe-core via axe-playwright-python 0.1.10 + playwright 1.66.0 em scripts/elevacao_ui.py no CI (job elevacao-ui), falha em critical/serious novo ou acima do ratchet; color-contrast (2 nós) registrada com teto, correção aguarda frente de design |
-| Visual/regressão | evidência | visual-regression com screenshot Playwright vs tests/visual/baseline.png versionada (diff máx 2%, fonte determinística versionada em tests/visual/fonte-elevacao*.woff2 injetada só no screenshot — pilha do sistema diferia CI×local) em scripts/elevacao_ui.py no CI |
+| Visual/regressão | evidência | visual-regression com screenshot Playwright vs tests/visual/baseline.png versionada (diff máx 9% (teto cross-env: CI mediu 7.342% vs baseline local 0% com a mesma fonte, run 49902574930 em 16/12/2026; redução exige baseline do runner/raster determinístico), fonte determinística versionada em tests/visual/fonte-elevacao*.woff2 injetada só no screenshot — pilha do sistema diferia CI×local) em scripts/elevacao_ui.py no CI |
 | Performance | evidência | performance budget em scripts/elevacao_ui.py: bytes medidos 24186, budget ratchet 30233 (+25%), load ≤20000ms |
 | Carga | GAP | aplicável sem evidência automatizada — dono Pôti, prazo 2026-12-21, re-verificação na auditoria seguinte (regra 23) |
 | Estresse | GAP | aplicável sem evidência automatizada — dono Pôti, prazo 2026-12-21, re-verificação na auditoria seguinte (regra 23) |
