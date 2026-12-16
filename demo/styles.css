@@ -195,3 +195,11 @@ input, select, textarea {
   .tabela { font-size: 12px; }
   .barra-linha { grid-template-columns: 80px 1fr 40px; }
 }
+
+/* Personalidade onda 3 (16/12/2026): sino de aviso — direção própria, fora do esqueleto repetido. */
+body{background-image:radial-gradient(#7e22ce22 1.2px,transparent 1.3px);background-size:20px 20px}
+h1,h2{font-family:inherit;letter-spacing:-.02em}
+section,article,.card,.cartao{border-radius:18px}
+button,.botao{border-radius:18px}
+header{border-bottom:4px solid #7e22ce}
+table{display:block;max-width:100%;overflow-x:auto}
