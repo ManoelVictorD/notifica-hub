@@ -25,3 +25,7 @@ data/
 # Sistema
 .DS_Store
 Thumbs.db
+
+# Elevação onda 8 (artefatos gerados)
+mutants/
+.coverage

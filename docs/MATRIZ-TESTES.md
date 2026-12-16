@@ -13,9 +13,9 @@ nomeado com dono e prazo. Camada com GAP não é conformidade declarada.
 | Contrato/API | evidência | schema/validação de entrada testados na suíte |
 | Sistema | evidência | fluxo completo exercitado pela suíte + demo publicada |
 | E2E/UI | evidência | navegador real no CI (console silencioso A39/E2E) |
-| Acessibilidade | GAP | aplicável sem evidência automatizada — dono Pôti, prazo 2026-12-21, re-verificação na auditoria seguinte (regra 23) |
-| Visual/regressão | evidência | snapshot/screenshot na suíte |
-| Performance | evidência | orçamento/benchmark medido |
+| Acessibilidade | evidência | axe-core via axe-playwright-python 0.1.10 + playwright 1.66.0 em scripts/elevacao_ui.py no CI (job elevacao-ui), falha em critical/serious novo ou acima do ratchet; color-contrast (2 nós) registrada com teto, correção aguarda frente de design |
+| Visual/regressão | evidência | visual-regression com screenshot Playwright vs tests/visual/baseline.png versionada (diff máx 2%) em scripts/elevacao_ui.py no CI |
+| Performance | evidência | performance budget em scripts/elevacao_ui.py: bytes medidos 24186, budget ratchet 30233 (+25%), load ≤20000ms |
 | Carga | GAP | aplicável sem evidência automatizada — dono Pôti, prazo 2026-12-21, re-verificação na auditoria seguinte (regra 23) |
 | Estresse | GAP | aplicável sem evidência automatizada — dono Pôti, prazo 2026-12-21, re-verificação na auditoria seguinte (regra 23) |
 | Soak | GAP | aplicável sem evidência automatizada — dono Pôti, prazo 2026-12-21, re-verificação na auditoria seguinte (regra 23) |
@@ -27,9 +27,9 @@ nomeado com dono e prazo. Camada com GAP não é conformidade declarada.
 | Secret scan | evidência | Gitleaks + TruffleHog bloqueantes (A1/A42/A51) |
 | Fuzz | evidência | fuzz de parsers/entradas no CI (A46) |
 | Pentest | GAP | aplicável sem evidência automatizada — dono Pôti, prazo 2026-12-21, re-verificação na auditoria seguinte (regra 23) |
-| Mutação | GAP | aplicável sem evidência automatizada — dono Pôti, prazo 2026-12-21, re-verificação na auditoria seguinte (regra 23) |
+| Mutação | evidência | mutmut 3.10.0 em src/notifica_hub/templates.py + auth.py (also_copy do restante do pacote), score medido 76.7% (79 mortos, 24 sobreviventes, 103 mutantes), workflow mutacao.yml semanal + manual |
 | Property-based | GAP | aplicável sem evidência automatizada — dono Pôti, prazo 2026-12-21, re-verificação na auditoria seguinte (regra 23) |
-| Snapshot | GAP | aplicável sem evidência automatizada — dono Pôti, prazo 2026-12-21, re-verificação na auditoria seguinte (regra 23) |
+| Snapshot | evidência | baseline visual versionada em tests/visual/baseline.png + snapshot local sincronizado com .git/HEAD conferido contra o remoto |
 | Compatibilidade | evidência | matriz de versões no CI |
 | Dispositivo | GAP | aplicável sem evidência automatizada — dono Pôti, prazo 2026-12-21, re-verificação na auditoria seguinte (regra 23) |
 | Responsivo | GAP | aplicável sem evidência automatizada — dono Pôti, prazo 2026-12-21, re-verificação na auditoria seguinte (regra 23) |
@@ -47,4 +47,26 @@ nomeado com dono e prazo. Camada com GAP não é conformidade declarada.
 | Conformidade LGPD | evidência | THREAT-MODEL + minimização (B7/catálogo linha 29) |
 | Firmware/HIL | N/A | sem firmware/hardware |
 
-GAPs abertos nesta data: Acessibilidade, Carga, Estresse, Soak, Spike, Pentest, Mutação, Property-based, Snapshot, Dispositivo, Responsivo, Offline/PWA, Migração/dados, i18n.
+GAPs abertos nesta data: Carga, Estresse, Soak, Spike, Pentest, Property-based, Dispositivo, Responsivo, Offline/PWA, Migração/dados, i18n. (Atualizado na elevação onda 8, 16/12/2026: acessibilidade, mutação e snapshot saíram de GAP com ferramenta real; ver seção da onda.)
+
+## Elevação onda 8 — 16/12/2026 (piso dos 694, baseline v2.28 A81–A91)
+
+- Coverage: pytest-cov 7.1.0 + coverage.py com fail_under ratchet 80 no
+  pyproject (medido 82.10, branch coverage); CI roda
+  `pytest --cov=notifica_hub --cov-report=term-missing`.
+  Meta de subida: ≥90, sem baixar o threshold.
+- Mutação, axe, visual-regression e performance budget: ver linhas da
+  tabela (ferramenta real no CI/workflow agendado, nunca menção).
+- innerHTML: guarda automatizada (tests/test_elevacao_guard.py) reprova
+  innerHTML/outerHTML/document.write na demo; nenhuma ocorrência.
+- Monolito de UI: guarda reprova arquivo de UI da demo >800 linhas.
+- Frescor de dados: demo/demo-data.json (dados simulados) declara
+  atualizado_em/proxima_revisao_em em meta e a guarda reprova após a
+  revisão declarada (2027-06-14).
+- Snapshot local: sincronizado a partir do HEAD remoto após o push, com
+  .git/HEAD conferido (processo A90).
+- Pausa/frente de design: nenhum arquivo de interface foi alterado nesta
+  onda não-visual; a violação axe color-contrast registrada aguarda a
+  frente de design, com teto ratchet ativo contra regressão.
+- Restante honesto: demais GAPs da tabela seguem abertos com dono/prazo;
+  GAP não é conformidade.

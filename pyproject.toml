@@ -50,3 +50,30 @@ ignore = ["S110", "S603", "S607"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+[tool.coverage.run]
+source = ["notifica_hub"]
+branch = true
+
+[tool.coverage.report]
+fail_under = 80  # ratchet onda 8: medido 82.10 em 16/12/2026; meta >=90
+show_missing = true
+
+[tool.mutmut]
+source_paths = ["src/notifica_hub/templates.py", "src/notifica_hub/auth.py"]
+# Restante do pacote + demo/compose que os testes leem: copiar p/ mutants/
+# (sem isso o pacote em mutants/ fica incompleto e a coleta falha).
+also_copy = [
+    "src/notifica_hub/__init__.py",
+    "src/notifica_hub/__main__.py",
+    "src/notifica_hub/api",
+    "src/notifica_hub/app.py",
+    "src/notifica_hub/audit.py",
+    "src/notifica_hub/channels",
+    "src/notifica_hub/cli.py",
+    "src/notifica_hub/config.py",
+    "src/notifica_hub/queue.py",
+    "src/notifica_hub/store.py",
+    "demo",
+    "docker-compose.yml",
+]
