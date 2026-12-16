@@ -14,6 +14,7 @@ Uso:
 from __future__ import annotations
 
 import argparse
+import base64
 import functools
 import http.server
 import io
@@ -74,7 +75,7 @@ def main(argv: list[str] | None = None) -> int:
         with sync_playwright() as playwright:
             browser = playwright.chromium.launch(executable_path=executable)
             page = browser.new_page(
-                viewport={"width": 1280, "height": 800}, reduced_motion="reduce"
+                bypass_csp=True, viewport={"width": 1280, "height": 800}, reduced_motion="reduce"
             )
             total = {"bytes": 0}
             vistas: set[str] = set()
@@ -131,6 +132,25 @@ def main(argv: list[str] | None = None) -> int:
                 print("budget de load estourado", file=sys.stderr)
                 return 1
 
+            # Fonte determinística versionada (subset DejaVu Sans): a pilha
+            # do sistema difere local×CI e deslocava o layout no screenshot.
+            def fonte(nome: str) -> str:
+                caminho = repo_root / "tests" / "visual" / nome
+                return base64.b64encode(caminho.read_bytes()).decode()
+
+            page.add_style_tag(
+                content=(
+                    '@font-face { font-family: "FonteElevacao"; font-weight: 400;'
+                    f" src: url(data:font/woff2;base64,{fonte('fonte-elevacao.woff2')})"
+                    ' format("woff2"); }'
+                    '@font-face { font-family: "FonteElevacao"; font-weight: 700;'
+                    f" src: url(data:font/woff2;base64,{fonte('fonte-elevacao-Bold.woff2')})"
+                    ' format("woff2"); }'
+                    ' * { font-family: "FonteElevacao", sans-serif !important; }'
+                )
+            )
+            page.evaluate("async () => { await document.fonts.ready; }")
+            page.wait_for_timeout(300)
             shot = page.screenshot(animations="disabled")
             browser.close()
     finally:
