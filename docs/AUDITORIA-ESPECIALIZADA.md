@@ -36,3 +36,37 @@ parecidos e diferenciação em `docs/DESIGN.md`.
 | AUD-01 Design/personalidade | PASSA | Motivo próprio (sino de aviso) na folha de contato 06; vizinhos nomeados em `docs/DESIGN.md` com diferenciação de motivo/composição/cabeçalho; sem hero gradiente genérico nem emoji-iconografia como estrutura. |
 | AUD-03 UX/responsivo | PASSA | Roteiro nos 3 viewports (carga, foco de teclado, rolagem e retorno): desktop: HTTP 200, 13 elementos interativos, foco de teclado em BUTTON:Enviar, overflow 0px, erros de console 0; tablet: HTTP 200, 13 elementos interativos, foco de teclado em BUTTON:Enviar, overflow 0px, erros de console 0; mobile: HTTP 200, 13 elementos interativos, foco de teclado em BUTTON:Enviar, overflow 0px, erros de console 0. Captura pós-correção: desktop: overflow 0px, erros de console 0; tablet: overflow 0px, erros de console 0; mobile: overflow 0px, erros de console 0. |
 | AUD-08 Arsenal aplicado | PASSA | Cadeia referência→decisão→evidência em `docs/DESIGN.md` (baseline A92–A106, WCAG 2.2 AA, material do domínio; dashboard genérico rejeitado com motivo). |
+
+## Fechamento 2026-12-17 — A107–A110 (matriz de cobertura e estudo)
+
+Base: HEAD `{'branch': 'main', 'head': '3312a0be16d227b4f36695ffd970eb0928bfff03'}` relido antes do push de fechamento.
+
+### Matriz de cobertura — contemplado × inserido agora
+
+| Superfície | Contemplado (já existia, preservado) | Inserido agora |
+|---|---|---|
+| Estados UI | vazio/erro reais da interface | carregando real (skeleton `role=status`) exercitado no navegador |
+| QA visual | elevação visual anterior | `scripts/qa-visual.mjs` no CI: axe critical/serious, console zero, overflow 0 e screenshot/baseline 1440/768/390 |
+| Código limpo A107 | lint/format existentes | typecheck real no CI, sem monolito >800, TODO órfão zero |
+| Cobertura/estudo A108 | docs de design/auditoria | esta matriz + cadeia referência→decisão→evidência |
+| Antecipatórios A109 | suíte unitária/integração | metamórfico de backoff, concorrência/race do rate limiter |
+| Especialistas A110 | auditores AUD-01–09 | `docs/ESPECIALISTAS.md` ESP-01–21 |
+
+### Cadeia referência → decisão → evidência
+
+- Referência: arsenal de referências (design-resources-for-developers,
+  awesome-design-systems, a11yproject), WCAG 2.1 AA e baseline A95/A107–A110.
+- Decisão: preservar identidade (violeta de sino de aviso, KPIs e canais) e funcionalidade; corrigir
+  contraste/overflow/label-in-name encontrados pelo axe; estados reais
+  testados; nada de camada cosmética parametrizada.
+- Evidência: baselines `tests/visual-baselines/{desktop,tablet,mobile}.png`
+  olhadas nos 3 viewports, `qa-visual` verde local e no CI do HEAD de
+  fechamento, suíte do repo e reauditoria mecânica (110 classes).
+
+### Arsenal 2026-12-17 (29 referências, 345→374) — referência → decisão → evidência
+
+Referências pertinentes a toda interface do grupo: style-dictionary/style-dictionary e terrazzoapp/terrazzo (token como fonte única/contrato DTCG — decisão: tokens CSS próprios já são a fonte, sem build novo sem ganho medido), ubuwaits/beautiful-web-type (tipografia com prova visual nos baselines), mocasus/unprompted (arquétipo nomeado + anti-slop: arquétipo do domínio conferido na folha de contato), frankxai/awesome-motion-design-agent-skills (motion só com QA; prefers-reduced-motion respeitado), darkroomengineering/satus (estudar estrutura, nunca copiar identidade). Watchlist edge-ai-for-beginners e Qwen-SVG sem licença NÃO são referência aprovada e não foram usados.
+
+Específico deste repo: eventos auditáveis: pyeventsourcing/eventsourcing alinhado à auditoria encadeada existente; authelia/grype candidatos (API com chave/container).
+
+Evidência: baselines 1440/768/390 olhadas, folha de contato do grupo (desktop+mobile) sem padrão repetido, qa-visual/axe/console-zero no CI e suíte do repo.

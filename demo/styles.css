@@ -7,7 +7,7 @@
   --violeta-claro: #A855F7;
   --lilas: #F5F3FF;
   --lilas-borda: #DDD6FE;
-  --verde: #059669;
+  --verde: #047857; /* contraste AA sobre branco/verde-claro (axe 17/12) */
   --verde-claro: #D1FAE5;
   --texto: #1E1B2E;
   --texto-suave: #5B5570;
@@ -131,7 +131,7 @@ input, select, textarea {
   cursor: pointer;
   justify-self: start;
 }
-.botao:hover { background: #047857; }
+.botao:hover { background: #065F46; }
 
 .resultado { font-weight: 600; }
 .resultado.ok { color: var(--verde); }
@@ -203,3 +203,16 @@ section,article,.card,.cartao{border-radius:18px}
 button,.botao{border-radius:18px}
 header{border-bottom:4px solid #7e22ce}
 table{display:block;max-width:100%;overflow-x:auto}
+
+/* Estado carregando (A95): skeleton com altura reservada, sem layout
+   shift; removido pelo script assim que a interface monta. */
+.estado-carregando { display: grid; gap: 10px; padding: 18px; margin: 0 0 16px;
+  border: 1px solid rgba(127,127,127,.35); border-radius: 12px; }
+.estado-carregando p { margin: 0; font-weight: 600; }
+.estado-carregando .skeleton { height: 14px; border-radius: 7px;
+  background: rgba(127,127,127,.28); animation: estado-pulso 1.2s ease-in-out infinite; }
+.estado-carregando .skeleton.curta { width: 55%; }
+@keyframes estado-pulso { 50% { opacity: .45; } }
+@media (prefers-reduced-motion: reduce) {
+  .estado-carregando .skeleton { animation: none; }
+}

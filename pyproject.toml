@@ -77,3 +77,8 @@ also_copy = [
     "demo",
     "docker-compose.yml",
 ]
+
+[tool.mypy]
+# Higiene A107: typecheck real no CI (mypy sobre src).
+ignore_missing_imports = true
+warn_unused_ignores = true

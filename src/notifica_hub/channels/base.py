@@ -50,6 +50,11 @@ class Channel:
         """Retorna a mensagem de erro se o destinatário for inválido, ou None."""
         raise NotImplementedError
 
+    @staticmethod
+    def validate_recipient_static(recipient: str) -> str | None:
+        """Validação de formato sem instância (contrato dos canais concretos)."""
+        raise NotImplementedError
+
     def send(self, *, recipient: str, subject: str | None, body: str) -> SendResult:
         raise NotImplementedError
 
@@ -60,7 +65,7 @@ def validate_recipient_for_channel(channel: str, recipient: str) -> str | None:
     from .telegram import TelegramChannel
     from .whatsapp import WhatsAppChannel
 
-    channels = {
+    channels: dict[str, type[Channel]] = {
         "email": EmailChannel,
         "whatsapp": WhatsAppChannel,
         "telegram": TelegramChannel,

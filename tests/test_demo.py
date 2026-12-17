@@ -50,7 +50,7 @@ def test_demo_sem_recurso_externo_e_sem_console():
     assert "<script>" not in html  # nenhum script inline (CSP script-src 'self')
     assert "#3B0764" in css  # violeta-escuro (identidade própria)
     assert "#F5F3FF" in css  # lilás-claro
-    assert "#059669" in css  # verde
+    assert "#047857" in css  # verde (tom AA, axe 17/12)
     assert "#0A1628" not in css  # nunca a paleta da Armadaine
     assert "#00D4B8" not in css
     assert "#FFB020" not in css

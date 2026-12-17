@@ -24,6 +24,7 @@
 </header>
 
 <main>
+  <div class="estado-carregando" id="estado-carregando" role="status" aria-busy="true" aria-label="Carregando"><p>Carregando a demonstração de notificações…</p><div class="skeleton" aria-hidden="true"></div><div class="skeleton curta" aria-hidden="true"></div></div>
   <section class="cartao destaque">
     <h2>O problema que ele resolve</h2>
     <p>Cada aplicativo reimplementa e-mail, WhatsApp e Telegram do zero. Quando o provedor falha, a mensagem some — sem registro, sem retentativa, sem prova. O <strong>notifica-hub</strong> é a camada única de notificações: você chama <code>POST /v1/enviar</code> e ele cuida do canal, da fila, da retentativa, da DLQ e da auditoria.</p>
@@ -74,7 +75,7 @@
       <button class="botao" type="submit">Enfileirar envio</button>
     </form>
     <p id="resultado-envio" class="resultado" role="status"></p>
-    <pre class="codigo" id="exemplo-pedido">curl -X POST https://SEU-SERVIDOR/v1/enviar \
+    <pre class="codigo" id="exemplo-pedido" tabindex="0" aria-label="Exemplo de pedido rolável">curl -X POST https://SEU-SERVIDOR/v1/enviar \
   -H "X-API-Key: $NOTIFICA_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{"channel": "email", "to": "cliente@exemplo.com",
@@ -86,7 +87,7 @@
   <section class="cartao painel oculto" id="painel-fila" data-painel="fila">
     <h2>Fila e DLQ <span class="etiqueta">dados de exemplo</span></h2>
     <p class="ajuda">A fila processa em segundo plano com backoff exponencial. Depois das tentativas, a mensagem vai para a DLQ (fila de mortos) e pode ser reprocessada pela API — nada se perde.</p>
-    <table class="tabela">
+    <table class="tabela" tabindex="0" aria-label="Tabela rolável">
       <thead><tr><th>Canal</th><th>Destinatário</th><th>Modelo</th><th>Status</th><th>Tentativas</th><th>Último erro</th></tr></thead>
       <tbody id="tabela-fila"></tbody>
     </table>
@@ -97,7 +98,7 @@
     <h2>Auditoria imutável <span class="etiqueta">hash chain</span></h2>
     <p class="ajuda">Cada entrada carrega o hash da anterior (SHA-256). Alterar ou apagar qualquer registro quebra a cadeia — a verificação em <code>GET /v1/auditoria/verificar</code> detecta. A auditoria guarda só metadados (destinatário mascarado), nunca o corpo da mensagem.</p>
     <p id="cadeia-status" class="resultado ok">Cadeia íntegra — 0 entradas verificadas.</p>
-    <table class="tabela">
+    <table class="tabela" tabindex="0" aria-label="Tabela rolável">
       <thead><tr><th>#</th><th>Ação</th><th>Mensagem</th><th>Destinatário</th><th>Hash</th></tr></thead>
       <tbody id="tabela-auditoria"></tbody>
     </table>

@@ -180,6 +180,15 @@
       .then(function (dados) {
         estado = dados;
         renderTudo();
+        document.getElementById("estado-carregando")?.remove();
+      })
+      .catch(function () {
+        document.getElementById("estado-carregando")?.remove();
+        var resultado = document.getElementById("resultado-envio");
+        if (resultado) {
+          resultado.textContent = "Erro ao carregar os dados de exemplo. Recarregue a página para tentar de novo.";
+          resultado.className = "resultado erro";
+        }
       });
   }
 
