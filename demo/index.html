@@ -1,15 +1,26 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" lang="pt-BR" lang="pt-BR">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>notifica-hub — uma API, todos os canais</title>
 <meta name="description" content="notifica-hub: uma API para e-mail, WhatsApp e Telegram, com fila, retentativas, DLQ e auditoria imutável. Demonstração e observabilidade.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob: https://SEU-SERVIDOR https://github.com; style-src 'self' https://SEU-SERVIDOR https://github.com; script-src 'self' https://SEU-SERVIDOR https://github.com; font-src 'self' data: https://SEU-SERVIDOR https://github.com; connect-src 'self' https://SEU-SERVIDOR https://github.com; base-uri 'self'; form-action 'self'">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="styles.css">
 <script src="frame-buster.js"></script>
 <script src="app.js" defer></script>
+<link rel="stylesheet" href="a11y-elevacao.css">
+<meta property="og:title" content="notifica-hub">
+<meta property="og:description" content="notifica-hub">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
+<style data-elevacao-a11y>
+:focus-visible{outline:3px solid currentColor;outline-offset:2px}
+.skip-link{position:absolute;left:-9999px;top:0;padding:.6rem 1rem;background:#111827;color:#fff;z-index:9999}
+.skip-link:focus{left:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+</style>
 </head>
 <body>
 <header class="topo">

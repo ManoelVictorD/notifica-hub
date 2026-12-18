@@ -327,7 +327,7 @@ jobs:
         with:
           persist-credentials: false
       - run: node --version && npm --version
-      - run: npm ci --no-audit --no-fund
+      - run: npm ci --ignore-scripts --no-audit --no-fund
         working-directory: tools-elevacao
       - name: Confirmar Chrome pré-instalado no runner
         run: |
