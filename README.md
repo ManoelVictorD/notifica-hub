@@ -8,6 +8,10 @@ Cada aplicativo reimplementa e-mail, WhatsApp e Telegram do zero. Quando o prove
 
 **Em pt-BR. Gratuito. Sem servidor externo: FastAPI + Python 3.12 + SQLite.**
 
+## Captura de tela
+
+![Captura de tela da interface do projeto](tests/visual-baselines/desktop.png)
+
 ## O que ele faz
 
 - **Três canais, uma API** — e-mail (SMTP com STARTTLS), WhatsApp (provedor configurável por HTTP) e Telegram (Bot API oficial).
