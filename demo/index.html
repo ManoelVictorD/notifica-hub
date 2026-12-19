@@ -54,7 +54,7 @@
   <section class="cartao painel" id="painel-enviar" data-painel="enviar">
     <h2>Enviar uma notificação <span class="etiqueta">simulação local</span></h2>
     <p class="ajuda">Isto é uma demonstração: nada é enviado de verdade. A API real recebe o mesmo pedido em <code>POST /v1/enviar</code> com o cabeçalho <code>X-API-Key</code>.</p>
-    <form id="form-enviar">
+    <form id="form-enviar" method="post">
       <label>Canal
         <select id="campo-canal" name="canal">
           <option value="email">E-mail (SMTP)</option>
