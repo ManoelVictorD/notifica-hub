@@ -82,3 +82,34 @@ Correção das classes `wf-codeql-linguagens` e `gh-workflows-ativos` da auditor
 | AUD-09 Cético | PASSA | Diff conferido arquivo a arquivo contra o HEAD sincronizado; nenhum gate enfraquecido; CI@HEAD e alertas relidos ao vivo após o push |
 
 AUD PASSA — Onda G5, 2026-12-19.
+
+## Auditoria especializada 2026-12-21 — Frente H (AUD-04, CLS)
+
+Base auditada: HEAD `1de21bd` (relido ao vivo antes do push). Interface
+real servida nas Pages: `demo/` (workflow `pages.yml`, path `demo`).
+CLS confirmado localmente (Chromium headless, 3 repetições por largura,
+valores idênticos aos das Pages): desktop 1440 = 0,049, tablet 768 =
+0,099, mobile 390 = 0,131. Causa: o bloco de carregamento ocupava o
+topo do fluxo e, ao ser removido quando `demo-data.json` chegava, todo
+o conteúdo subia cerca de 127px. Correção na fonte (`demo/styles.css`):
+o aviso de carregamento vira flutuante fixo no rodapé da tela, fora do
+fluxo, nascendo e sumindo sem empurrar a página. Identidade violeta
+preservada.
+
+Re-medição local depois da correção (3 repetições): CLS 0,000 em
+1440/768/390 e também em 1920, overflow horizontal 0, console limpo,
+screenshots 1440/768/390 olhados sem sobreposição nem corte.
+Regressão nomeada: `test_estado_carregando_fora_do_fluxo_sem_cls`
+em `tests/test_estados_ui.py`.
+
+| Auditor | Veredito | Evidência |
+|---|---|---|
+| AUD-01 Design/personalidade | PASSA | Identidade violeta preservada; aviso de carregamento com o mesmo cartão, agora flutuante. |
+| AUD-02 Layout visual | PASSA | Screenshots 1440/768/390 olhados, overflow 0, sem sobreposição/corte. |
+| AUD-03 UX/responsivo | PASSA | Abas e painel inalterados nos 3 tamanhos; carregamento continua anunciado (role=status). |
+| AUD-04 Acessibilidade/performance | PASSA | CLS 0,131 (mobile) antes; 0,000 depois em 1440/768/390/1920. |
+| AUD-05 Front-end/console | PASSA | Console limpo na re-medição; nenhuma mudança de script. |
+| AUD-06 Back-end/segurança | PASSA | Sem mudança de API, dado ou contrato; só CSS da demo. |
+| AUD-07 Full-stack/contratos | PASSA | Fluxo da demo inalterado; testes de estados/demo verdes. |
+| AUD-08 Arsenal aplicado | PASSA | Estado de carregamento fora do fluxo aplicado na fonte, com regressão nomeada. |
+| AUD-09 Cético independente | PASSA | Re-medição do zero, 3 repetições por largura, fontes de shift conferidas antes e depois. |

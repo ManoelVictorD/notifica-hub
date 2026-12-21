@@ -204,10 +204,16 @@ button,.botao{border-radius:18px}
 header{border-bottom:4px solid #7e22ce}
 table{display:block;max-width:100%;overflow-x:auto}
 
-/* Estado carregando (A95): skeleton com altura reservada, sem layout
-   shift; removido pelo script assim que a interface monta. */
-.estado-carregando { display: grid; gap: 10px; padding: 18px; margin: 0 0 16px;
-  border: 1px solid rgba(127,127,127,.35); border-radius: 12px; }
+/* Estado carregando (A95): aviso flutuante FORA do fluxo. Antes ele era
+   um bloco no topo do main e, ao ser removido quando demo-data.json
+   chegava, todo o conteúdo subia ~127px (CLS 0,131 no mobile, AUD-04
+   21/12/2026). Fixo no rodapé da tela, nasce e some sem empurrar nada. */
+.estado-carregando { position: fixed; left: 50%; bottom: 16px; z-index: 20;
+  transform: translateX(-50%); width: min(92vw, 34rem);
+  display: grid; gap: 10px; padding: 18px; margin: 0;
+  background: var(--branco); color: var(--texto);
+  box-shadow: 0 12px 32px rgba(59, 7, 100, 0.22);
+  border: 1px solid var(--lilas-borda); border-radius: 12px; }
 .estado-carregando p { margin: 0; font-weight: 600; }
 .estado-carregando .skeleton { height: 14px; border-radius: 7px;
   background: rgba(127,127,127,.28); animation: estado-pulso 1.2s ease-in-out infinite; }

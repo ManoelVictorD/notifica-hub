@@ -32,3 +32,12 @@ def test_estado_erro_anunciado_com_recuperacao():
     assert "Destinatário inválido para o canal" in JS
     assert "Erro ao carregar os dados de exemplo" in JS
     assert "Recarregue a página para tentar de novo" in JS
+
+
+def test_estado_carregando_fora_do_fluxo_sem_cls():
+    # Regressão AUD-04 (21/12/2026): o bloco de carregamento no fluxo
+    # era removido quando demo-data.json chegava e todo o conteúdo
+    # subia ~127px (CLS 0,131 no mobile). Ele tem que ser flutuante
+    # (position: fixed), nascendo e sumindo sem empurrar a página.
+    assert ".estado-carregando { position: fixed;" in CSS
+    assert "bottom: 16px" in CSS
