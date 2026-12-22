@@ -81,8 +81,8 @@ def _decodificar_png(dados: bytes) -> tuple[int, int, int, bytes]:
         if len(crc) != 4 or struct.unpack(">I", crc)[0] != binascii.crc32(tipo + corpo):
             raise ValueError(f"PNG com CRC inválido no bloco {tipo!r}")
         if tipo == b"IHDR":
-            largura, altura, bits, tipo_cor, compressao, filtro, entrelace = (
-                struct.unpack(">IIBBBBB", corpo)
+            largura, altura, bits, tipo_cor, compressao, filtro, entrelace = struct.unpack(
+                ">IIBBBBB", corpo
             )
             if bits != 8 or tipo_cor not in _CANAIS_POR_TIPO:
                 raise ValueError(
@@ -91,8 +91,7 @@ def _decodificar_png(dados: bytes) -> tuple[int, int, int, bytes]:
                 )
             if compressao != 0 or filtro != 0 or entrelace != 0:
                 raise ValueError(
-                    "PNG fora do suportado: compressão, filtro ou "
-                    "entrelaçamento não padrão"
+                    "PNG fora do suportado: compressão, filtro ou entrelaçamento não padrão"
                 )
             canais = _CANAIS_POR_TIPO[tipo_cor]
         elif tipo == b"IDAT":
@@ -109,9 +108,7 @@ def _decodificar_png(dados: bytes) -> tuple[int, int, int, bytes]:
     descompressor = zlib.decompressobj()
     bruto = descompressor.decompress(bytes(comprimido), esperado + 1)
     if len(bruto) != esperado or not descompressor.eof or descompressor.unused_data:
-        raise ValueError(
-            f"PNG com {len(bruto)} bytes de pixels, esperado {esperado}"
-        )
+        raise ValueError(f"PNG com {len(bruto)} bytes de pixels, esperado {esperado}")
     pixels = bytearray(altura * passo)
     anterior = bytearray(passo)
     for linha_indice in range(altura):
@@ -158,8 +155,7 @@ def diff_ratio(expected_png: bytes, actual_png: bytes) -> float:
     largura_a, altura_a, canais_a, pixels_a = _decodificar_png(actual_png)
     if (largura_e, altura_e) != (largura_a, altura_a):
         raise SystemExit(
-            f"visual: dimensões diferem {(largura_e, altura_e)} "
-            f"!= {(largura_a, altura_a)}"
+            f"visual: dimensões diferem {(largura_e, altura_e)} != {(largura_a, altura_a)}"
         )
     total = largura_e * altura_e
     diff = 0
