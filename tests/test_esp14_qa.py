@@ -103,8 +103,17 @@ def _rajada(base, total, concorrencia):
     return erros, tempos[int(len(tempos) * 0.95)]
 
 
+class _ServidorCarga(ThreadingHTTPServer):
+    # Fila de aceitacao compativel com a rajada de 60 conexoes dos
+    # testes de estresse/spike: o padrao (5) recusa conexao no runner
+    # ocupado e o erro era do harness, nao do servico (23/12/2026).
+    # Criterio intacto: erros == 0 e teto de p95 iguais.
+    request_queue_size = 128
+    daemon_threads = True
+
+
 def _servidor():
-    servidor = ThreadingHTTPServer(("127.0.0.1", 0), _Handler)
+    servidor = _ServidorCarga(("127.0.0.1", 0), _Handler)
     threading.Thread(target=servidor.serve_forever, daemon=True).start()
     return servidor, f"http://127.0.0.1:{servidor.server_address[1]}"
 
