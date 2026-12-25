@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>notifica-hub — uma API, todos os canais</title>
+<title>notifica-hub: uma API, todos os canais</title>
 <meta name="description" content="notifica-hub: uma API para e-mail, WhatsApp e Telegram, com fila, retentativas, DLQ e auditoria imutável. Demonstração e observabilidade.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; base-uri 'self'; form-action 'self'">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -32,7 +32,7 @@
   <div class="estado-carregando" id="estado-carregando" role="status" aria-busy="true" aria-label="Carregando"><p>Carregando a demonstração de notificações…</p><div class="skeleton" aria-hidden="true"></div><div class="skeleton curta" aria-hidden="true"></div></div>
   <section class="cartao destaque">
     <h2>O problema que ele resolve</h2>
-    <p>Cada aplicativo reimplementa e-mail, WhatsApp e Telegram do zero. Quando o provedor falha, a mensagem some — sem registro, sem retentativa, sem prova. O <strong>notifica-hub</strong> é a camada única de notificações: você chama <code>POST /v1/enviar</code> e ele cuida do canal, da fila, da retentativa, da DLQ e da auditoria.</p>
+    <p>Cada aplicativo reimplementa e-mail, WhatsApp e Telegram do zero. Quando o provedor falha, a mensagem some, sem registro, sem retentativa, sem prova. O <strong>notifica-hub</strong> é a camada única de notificações: você chama <code>POST /v1/enviar</code> e ele cuida do canal, da fila, da retentativa, da DLQ e da auditoria.</p>
     <div class="chips">
       <span class="chip">FastAPI + Python 3.12</span>
       <span class="chip">SQLite (WAL)</span>
@@ -71,7 +71,7 @@
           <option value="codigo-verificacao">codigo-verificacao (e-mail)</option>
           <option value="lembrete-pagamento">lembrete-pagamento (WhatsApp)</option>
           <option value="aviso-geral">aviso-geral (Telegram)</option>
-          <option value="">— sem modelo (texto direto) —</option>
+          <option value="">, sem modelo (texto direto), </option>
         </select>
       </label>
       <label>Mensagem
@@ -91,7 +91,7 @@
 
   <section class="cartao painel oculto" id="painel-fila" data-painel="fila">
     <h2>Fila e DLQ <span class="etiqueta">dados de exemplo</span></h2>
-    <p class="ajuda">A fila processa em segundo plano com backoff exponencial. Depois das tentativas, a mensagem vai para a DLQ (fila de mortos) e pode ser reprocessada pela API — nada se perde.</p>
+    <p class="ajuda">A fila processa em segundo plano com backoff exponencial. Depois das tentativas, a mensagem vai para a DLQ (fila de mortos) e pode ser reprocessada pela API, nada se perde.</p>
     <table class="tabela" tabindex="0" aria-label="Tabela rolável">
       <thead><tr><th>Canal</th><th>Destinatário</th><th>Modelo</th><th>Status</th><th>Tentativas</th><th>Último erro</th></tr></thead>
       <tbody id="tabela-fila"></tbody>
@@ -101,8 +101,8 @@
 
   <section class="cartao painel oculto" id="painel-auditoria" data-painel="auditoria">
     <h2>Auditoria imutável <span class="etiqueta">hash chain</span></h2>
-    <p class="ajuda">Cada entrada carrega o hash da anterior (SHA-256). Alterar ou apagar qualquer registro quebra a cadeia — a verificação em <code>GET /v1/auditoria/verificar</code> detecta. A auditoria guarda só metadados (destinatário mascarado), nunca o corpo da mensagem.</p>
-    <p id="cadeia-status" class="resultado ok">Cadeia íntegra — 0 entradas verificadas.</p>
+    <p class="ajuda">Cada entrada carrega o hash da anterior (SHA-256). Alterar ou apagar qualquer registro quebra a cadeia, a verificação em <code>GET /v1/auditoria/verificar</code> detecta. A auditoria guarda só metadados (destinatário mascarado), nunca o corpo da mensagem.</p>
+    <p id="cadeia-status" class="resultado ok">Cadeia íntegra, 0 entradas verificadas.</p>
     <table class="tabela" tabindex="0" aria-label="Tabela rolável">
       <thead><tr><th>#</th><th>Ação</th><th>Mensagem</th><th>Destinatário</th><th>Hash</th></tr></thead>
       <tbody id="tabela-auditoria"></tbody>
@@ -128,12 +128,12 @@
       </article>
       <article class="canal">
         <h3>WhatsApp</h3>
-        <p>Provedor configurável (Z-API, Evolution API, Twilio e outros) por HTTP com Bearer token. A URL do provedor é do operador — nunca do chamador da API.</p>
+        <p>Provedor configurável (Z-API, Evolution API, Twilio e outros) por HTTP com Bearer token. A URL do provedor é do operador, nunca do chamador da API.</p>
         <p class="config">WHATSAPP_PROVIDER_URL · WHATSAPP_TOKEN · WHATSAPP_INSTANCE</p>
       </article>
       <article class="canal">
         <h3>Telegram</h3>
-        <p>Bot API oficial via HTTPS. Destinatário é chat_id numérico ou @usuário — nunca uma URL.</p>
+        <p>Bot API oficial via HTTPS. Destinatário é chat_id numérico ou @usuário, nunca uma URL.</p>
         <p class="config">TELEGRAM_BOT_TOKEN</p>
       </article>
     </div>
@@ -149,7 +149,7 @@ python -m notifica_hub servidor   # sobe em 127.0.0.1:8000
 </main>
 
 <footer class="rodape">
-  <p>notifica-hub 1.0.0 — MIT · Manoel Victor Duarte · Demonstração estática: os dados desta página são exemplos e não saem do seu navegador.</p>
+  <p>notifica-hub 1.0.0, MIT · Manoel Victor Duarte · Demonstração estática: os dados desta página são exemplos e não saem do seu navegador.</p>
   <p><a href="https://github.com/ManoelVictorD/notifica-hub">Repositório</a> · <a href=".well-known/security.txt">security.txt</a></p>
 </footer>
 </body>

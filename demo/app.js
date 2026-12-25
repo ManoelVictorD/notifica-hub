@@ -34,7 +34,7 @@
       var tr = document.createElement("tr");
       tr.appendChild(texto("td", item.canal));
       tr.appendChild(texto("td", mascara(item.destinatario)));
-      tr.appendChild(texto("td", item.modelo || "—"));
+      tr.appendChild(texto("td", item.modelo || "-"));
       var tdStatus = document.createElement("td");
       var pill = document.createElement("span");
       pill.className = "pill " + item.status;
@@ -42,7 +42,7 @@
       tdStatus.appendChild(pill);
       tr.appendChild(tdStatus);
       tr.appendChild(texto("td", String(item.tentativas)));
-      tr.appendChild(texto("td", item.ultimo_erro || "—"));
+      tr.appendChild(texto("td", item.ultimo_erro || "-"));
       corpo.appendChild(tr);
     });
   }
@@ -54,15 +54,15 @@
       var tr = document.createElement("tr");
       tr.appendChild(texto("td", String(item.id)));
       tr.appendChild(texto("td", item.acao));
-      tr.appendChild(texto("td", item.mensagem_id ? item.mensagem_id.slice(0, 8) + "…" : "—"));
+      tr.appendChild(texto("td", item.mensagem_id ? item.mensagem_id.slice(0, 8) + "…" : "-"));
       tr.appendChild(texto("td", mascara(item.destinatario)));
       tr.appendChild(texto("td", item.hash.slice(0, 12) + "…"));
       corpo.appendChild(tr);
     });
     var status = el("cadeia-status");
     status.textContent = estado.auditoria.integra
-      ? "Cadeia íntegra — " + estado.auditoria.entradas.length + " entradas verificadas."
-      : "Cadeia QUEBRADA — adulteração detectada.";
+      ? "Cadeia íntegra, " + estado.auditoria.entradas.length + " entradas verificadas."
+      : "Cadeia QUEBRADA, adulteração detectada.";
     status.className = "resultado " + (estado.auditoria.integra ? "ok" : "erro");
   }
 
