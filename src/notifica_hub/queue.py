@@ -101,16 +101,27 @@ class Queue:
                 # com corpo diferente) sem reenviar — testado em
                 # test_api/test_adversarial.
                 return existing, False
-        message = self.store.create_message(
-            channel=channel,
-            recipient=recipient,
-            subject=subject,
-            body=body,
-            template=template,
-            variables=variables,
-            idempotency_key=idempotency_key,
-            max_retries=self.settings.max_retries,
-        )
+        try:
+            message = self.store.create_message(
+                channel=channel,
+                recipient=recipient,
+                subject=subject,
+                body=body,
+                template=template,
+                variables=variables,
+                idempotency_key=idempotency_key,
+                max_retries=self.settings.max_retries,
+            )
+        except ValueError:
+            # Corrida de uso único (ESP-11, 29/12/2026): outra chamada
+            # com a mesma chave venceu a inserção entre a conferência e
+            # a gravação, e a restrição única recusou esta. Devolve a
+            # mensagem vencedora sem criar outra nem reenviar.
+            if idempotency_key:
+                vencedora = self.store.get_by_idempotency_key(idempotency_key)
+                if vencedora is not None:
+                    return vencedora, False
+            raise
         audit_log.record(
             self.store,
             actor=OPERATOR,

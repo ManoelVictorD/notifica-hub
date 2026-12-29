@@ -72,3 +72,36 @@ Veredito ESP-01: PASSA nesta passada, amarrado ao HEAD base `306825c3d952578c4dc
 ## ESP-01 Produto, passada de 29/12/2026
 
 Base relida no remoto antes da edição: `156e65e49fea` (`156e65e49fea5ec0cb3c775c74b34b4ceb34fbe3`). Aplicado em `docs/PRODUTO.md`, preservando tudo o que existia: teste de porta falsa com funcionalidade candidata específica deste produto, ponto de entrada honesto, hipótese e limiar de decisão definidos antes da exposição, registro do resultado declarado como não executado até a janela rodar e retirada da porta ao fim da janela; e sensibilidade de preço de Van Westendorp com conceito precificado e unidade de cobrança declarados antes da coleta, perfil e amostra alvo como estimativa, as quatro perguntas abertas, critério para resposta inválida fora das curvas, curvas acumuladas e faixa aceitável entre o ponto de barateza marginal e o ponto de encarecimento marginal, com ponto de indiferença e ponto ótimo somente como referência de percepção e decisão cruzada com custo, margem e teste real de compra. Nenhum número, demanda, amostra ou preço inventado como fato; estimativa declarada como estimativa e coleta não executada registrada como tal. Vereditos existentes das demais disciplinas preservados sem alteração.
+
+## ESP-08 a ESP-14, 29/12/2026, base `75bf492ffce8141fb5395e225d8f04e1a4a5b3e4`
+
+Hub de notificações por e-mail, WhatsApp e Telegram, com fila, DLQ e
+auditoria encadeada.
+
+- ESP-08 desktop: N/A. Sem Electron e sem aplicativo de desktop.
+- ESP-09 IoT: N/A. Sem firmware nem dispositivo.
+- ESP-10 cloud e SRE: PASSA. Capacidade em docs/SLO.md a partir dos
+  tetos reais, 60 por minuto por chave, corpo de 262144 bytes,
+  backoff com teto de 1 hora, fila persistida e cota de provedor a
+  conferir; sem Kubernetes, PodDisruptionBudget é N/A nomeado.
+- ESP-11 ofensiva: PASSA. A corrida da mesma idempotency_key com 12
+  chamadas paralelas sincronizadas, sobre linha de base sequencial,
+  expôs a janela entre conferir e gravar; a correção entrou na mesma
+  passada na fila, devolvendo a mensagem vencedora sob a restrição
+  única, com um envio só provado em
+  tests/test_esp08_14_2026_12_29.py. Poluição de parâmetro provada nas
+  três camadas: na consulta um único valor de limit é selecionado,
+  provado pelos dois ordenamentos com um 200 e um 422, no corpo JSON
+  vale a última chave channel e cookie duplicado não autentica.
+- ESP-12 defensiva e AppSec: PASSA. Dois escopos provados no arquivo
+  novo: a chave certa lê o objeto, a chave errada recebe 401 no
+  objeto, na lista, na auditoria e no reprocessamento da DLQ, em
+  caminho, consulta e corpo. Integridade da versão publicada, SSDF
+  PS.2, pelo SBOM SPDX atestado da release por tag, conferível com
+  `gh attestation verify sbom.spdx.json --repo ManoelVictorD/notifica-hub`.
+- ESP-13 privacidade e LGPD: PASSA. Prazos do corpo na fila, da DLQ e
+  da auditoria sem corpo, eliminação pelo operador e análise de
+  impacto com mitigações no PRIVACY.md, artigos 15, 16, 5 XVII e 38.
+- ESP-14 QA: PASSA. Caso de uso de enviar e consultar e adivinhação
+  de erro em destinatário inválido, modelo inexistente e objeto
+  ausente, no arquivo novo.

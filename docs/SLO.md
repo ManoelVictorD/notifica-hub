@@ -7,3 +7,18 @@
 - **Recuperação:** rollback pela release anterior (docs/ROLLBACK.md);
   dado local do usuário não é tocado pela recuperação.
 - **Revisão:** SLO e orçamento revistos a cada rotação de especialistas.
+
+## Capacidade da fila e dos canais (29/12/2026)
+
+Demanda sem adivinhar, pelos tetos do desenho: 60 requisições por
+minuto por chave no padrão, corpo de até 262144 bytes, retentativa com
+backoff exponencial de teto de 1 hora e DLQ para o que esgota as
+tentativas. A margem para pico é a fila em SQLite com WAL, que segura
+o pedido e entrega no ritmo do canal, e a perda da instância não perde
+mensagem enfileirada, porque ela está gravada antes do envio. Cota a
+conferir ao hospedar: limite do provedor de cada canal e espaço do
+banco com o corpo retido até o envio. Sem Kubernetes neste repo,
+orçamento de interrupção de pods é superfície inexistente. O teste de
+saturação no limite é a corrida da mesma chave em
+tests/test_esp08_14_2026_12_29.py. Revisar ao mudar teto, canal ou
+política de retentativa.
