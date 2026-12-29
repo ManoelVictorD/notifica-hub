@@ -7,6 +7,7 @@ cookie. Objeto com dois escopos: chave certa le e reprocessa, chave
 errada nao le lista, objeto nem auditoria. Caso de uso e adivinhacao
 de erro sobre o envio.
 """
+
 import threading
 
 from conftest import HEADERS
@@ -37,8 +38,12 @@ def test_corrida_mesma_chave_um_envio_so(app_client):
     def disputar():
         barreira.wait(timeout=10)
         mensagem, _criada = fila.enqueue(
-            channel="email", recipient="cliente@exemplo.com", subject=None,
-            body="paralela", template=None, variables={},
+            channel="email",
+            recipient="cliente@exemplo.com",
+            subject=None,
+            body="paralela",
+            template=None,
+            variables={},
             idempotency_key="paralela-1",
         )
         resultados.append(mensagem["id"])
@@ -65,15 +70,14 @@ def test_poluicao_de_parametro_consulta_corpo_e_cookie(client, app_client):
         b' "to": "cliente@exemplo.com", "body": "corpo duplicado"}'
     )
     resposta = client.post(
-        "/v1/enviar", content=corpo,
+        "/v1/enviar",
+        content=corpo,
         headers={**HEADERS, "Content-Type": "application/json"},
     )
     assert resposta.status_code == 202
     assert fakes["email"].calls[-1]["body"] == "corpo duplicado"
 
-    so_cookie = client.get(
-        "/v1/mensagens", headers={"Cookie": "x-api-key=a; x-api-key=b"}
-    )
+    so_cookie = client.get("/v1/mensagens", headers={"Cookie": "x-api-key=a; x-api-key=b"})
     assert so_cookie.status_code == 401
 
 
@@ -84,32 +88,33 @@ def test_dois_escopos_chave_errada_nao_le_objeto_nem_lista(client):
     assert client.get(f"/v1/mensagens/{message_id}", headers=errada).status_code == 401
     assert client.get("/v1/mensagens", headers=errada).status_code == 401
     assert client.get("/v1/auditoria", headers=errada).status_code == 401
-    assert client.post(
-        f"/v1/dlq/{message_id}/reprocessar", headers=errada
-    ).status_code == 401
+    assert client.post(f"/v1/dlq/{message_id}/reprocessar", headers=errada).status_code == 401
     assert client.get(f"/v1/mensagens/{message_id}", headers=HEADERS).status_code == 200
 
 
 def test_caso_de_uso_enviar_e_consultar(client):
     resposta = client.post("/v1/enviar", json=_payload("caso-1"), headers=HEADERS)
     assert resposta.status_code == 202
-    consulta = client.get(
-        f"/v1/mensagens/{resposta.json()['id']}", headers=HEADERS
-    )
+    consulta = client.get(f"/v1/mensagens/{resposta.json()['id']}", headers=HEADERS)
     assert consulta.status_code == 200
     assert consulta.json()["channel"] == "email"
 
 
 def test_adivinhacao_de_erro_canal_destinatario_e_modelo(client):
-    assert client.post(
-        "/v1/enviar",
-        json={"channel": "email", "to": "sem-arroba", "body": "oi"},
-        headers=HEADERS,
-    ).status_code == 422
-    assert client.post(
-        "/v1/enviar",
-        json={"channel": "email", "to": "a@b.com", "template": "nao-existe",
-              "variables": {}},
-        headers=HEADERS,
-    ).status_code == 404
+    assert (
+        client.post(
+            "/v1/enviar",
+            json={"channel": "email", "to": "sem-arroba", "body": "oi"},
+            headers=HEADERS,
+        ).status_code
+        == 422
+    )
+    assert (
+        client.post(
+            "/v1/enviar",
+            json={"channel": "email", "to": "a@b.com", "template": "nao-existe", "variables": {}},
+            headers=HEADERS,
+        ).status_code
+        == 404
+    )
     assert client.get("/v1/mensagens/id-que-nao-existe", headers=HEADERS).status_code == 404
