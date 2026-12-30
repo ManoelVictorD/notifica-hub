@@ -33,7 +33,7 @@ def test_one_input(data: bytes) -> None:
         try:
             render(text, variables)
         except TemplateError:
-            pass
+            pass  # modelo recusado sem executar codigo: desfecho esperado
         except Exception as exc:  # noqa: BLE001 — qualquer outra exceção é bug
             raise AssertionError(f"render() levantou {type(exc).__name__}: {exc}") from exc
     elif choice == 1:

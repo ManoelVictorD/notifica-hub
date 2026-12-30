@@ -22,3 +22,13 @@ orçamento de interrupção de pods é superfície inexistente. O teste de
 saturação no limite é a corrida da mesma chave em
 tests/test_esp08_14_2026_12_29.py. Revisar ao mudar teto, canal ou
 política de retentativa.
+
+## Quando chamar uma pessoa (ESP-20, 2026-12-30)
+
+Acione uma pessoa quando mensagem sair duplicada para destinatarios
+reais, a fila travar com envio urgente esperando ou a cadeia de
+auditoria quebrar, desde que quem recebe possa pausar o worker,
+segurar a fila ou revogar a chave do canal. Os tres requisitos
+juntos: relogio correndo, alavanca na mao e estrago visivel. Falha de
+um canal com retentativa funcionando e registro integro fica em
+metrica e log, sem chamado.

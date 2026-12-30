@@ -117,6 +117,8 @@
   }
 
   function trocarAba(nome) {
+    var titulos = { enviar: "Enviar", fila: "Fila e DLQ", auditoria: "Auditoria", estatisticas: "Estatísticas", canais: "Canais" };
+    document.title = (titulos[nome] || "Enviar") + ": notifica-hub, uma API, todos os canais";
     var botoes = document.querySelectorAll(".aba");
     botoes.forEach(function (b) {
       b.classList.toggle("ativa", b.getAttribute("data-aba") === nome);

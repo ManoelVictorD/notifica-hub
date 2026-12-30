@@ -105,3 +105,19 @@ auditoria encadeada.
 - ESP-14 QA: PASSA. Caso de uso de enviar e consultar e adivinhação
   de erro em destinatário inválido, modelo inexistente e objeto
   ausente, no arquivo novo.
+
+## ESP-15 a ESP-21 (2026-12-30)
+
+Central de notificacao sem raster de conteudo na demonstracao: img,
+picture, fundo raster e new Image buscados e ausentes, ESP-15 N/A
+nomeado. ESP-16 aplicado nas cinco abas da demonstracao, Enviar, Fila
+e DLQ, Auditoria, Estatisticas e Canais, titulo proprio por aba sem
+destinatario exposto. ESP-17: modelo recusado no fuzz justificado,
+arquivo pulado no check-links declarado e as duas remocoes de rota da
+QA avisando com nome. O .env.example foi completado com operador e
+ferramentas de verificacao, sem valor real, .gitignore ja fechava
+variantes (ESP-18). ESP-19 conferido, dependency review so em
+pull_request, fail-on-severity high, SHA completo. ESP-20 no SLO
+cuida de mensagem duplicada e cadeia de auditoria quebrada. ESP-21
+N/A nomeado: entrega por fila e regra, nenhum treino ou inferencia
+na busca.
